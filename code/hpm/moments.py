@@ -1,8 +1,9 @@
 """Closed-form moments of the oscillatory potential profile.
 
-This supplies the quantity the whole experimental programme hinges on: the
-variance of the potential across the pore, which by the cumulant expansion is the
-effect size of the new electrostatic term.
+The potential profile is prescribed for an illustrative cylindrical pore.
+Its moments and exact spatial partition factor provide checks on the cumulant
+expansion; they do not determine a membrane potential or a measured screening
+length.
 
     psi(s) = psi_s exp(-s/lam) cos(k0 s + theta),      s = r_p - r
 
@@ -29,8 +30,7 @@ from __future__ import annotations
 
 import numpy as np
 
-__all__ = ["moment1", "moment2", "variance", "predicted_amplitude",
-           "amplitude_profile"]
+__all__ = ["moment1", "moment2", "variance", "exact_ln_K", "charge_asymmetry"]
 
 
 def _I0(a: float, b: float, phi: float, L: float) -> float:
@@ -72,43 +72,11 @@ def moment2(psi_s: float, lam: float, k0: float, r_p: float,
 
 def variance(psi_s: float, lam: float, k0: float, r_p: float,
              theta: float = 0.0) -> float:
-    """sigma_psi^2 = <psi^2> - <psi>^2. This is the effect amplitude."""
+    """Variance of the prescribed potential profile, <psi^2> - <psi>^2."""
     m1 = moment1(psi_s, lam, k0, r_p, theta)
     m2 = moment2(psi_s, lam, k0, r_p, theta)
     return max(m2 - m1 * m1, 0.0)
 
-
-def predicted_amplitude(I_molar, psi_s: float = 3.0, r_p_nm: float = 1.5,
-                        d_nm: float = 0.65, a_ion_nm: float = 0.30,
-                        theta: float = 0.0, eps_r: float = 78.3, T: float = 298.15,
-                        n_exp: float = 3.0):
-    """Illustrative variance using an assumed screening/profile ansatz.
-
-    Not called by the manuscript pipeline. The amplitude and oscillatory
-    profile are prescribed; these do not determine membrane electrostatics.
-    """
-    from .screening import crossover_concentration, effective_screening_length
-
-    I = np.atleast_1d(np.asarray(I_molar, dtype=float))
-    a_ion = a_ion_nm * 1e-9
-    I_star = crossover_concentration(eps_r, T, a=a_ion)
-    lam = np.atleast_1d(effective_screening_length(I, eps_r, T, a=a_ion,
-                                                   exponent=n_exp))
-    k0_full = 2.0 * np.pi / (d_nm * 1e-9)
-    r_p = r_p_nm * 1e-9
-
-    out = np.empty_like(I)
-    for j, (Ij, lj) in enumerate(zip(I, lam)):
-        # oscillation switches on above the crossover
-        k0 = k0_full if Ij > I_star else 0.0
-        out[j] = variance(psi_s, float(lj), k0, r_p, theta)
-    return out if out.size > 1 else float(out[0])
-
-
-def amplitude_profile(**kw):
-    """Convenience: (I grid, sigma_psi^2) over the brine-relevant range."""
-    I = np.logspace(-2, np.log10(8.0), 60)
-    return I, predicted_amplitude(I, **kw)
 
 
 # --------------------------------------------------------------------------- #

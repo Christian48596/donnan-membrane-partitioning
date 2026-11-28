@@ -77,13 +77,14 @@ def main():
     ca.to_csv(RES/"apparent_fixed_charge.csv",index=False)
     li.to_csv(RES/"dle_like_valence.csv",index=False)
     text=["FIXED-CHARGE TRANSFERABILITY AND Li/Na LIMITATION", "="*72,
-          f"Reference NaCl 0.01 M: measured charge {t.attrs['X_true']:.5f} M, "
+          f"Reference NaCl 0.01 M: ion-inventory charge {t.attrs['X_true']:.5f} M, "
           f"apparent ideal-membrane charge {t.attrs['X_fit']:.5f} M.",
           f"Underestimate factor {t.attrs['X_true']/t.attrs['X_fit']:.4f}.",
           f"MgCl2 transferred ideal mean log residual {t.r_transferred.mean():+.5f}; "
-          f"Manning with measured charge {t.r_manning.mean():+.5f}.",
+          f"Manning with ion-inventory charge {t.r_manning.mean():+.5f}.",
           f"Apparent charge range {ca.C_apparent.min():.5g} to {ca.C_apparent.max():.5g} M; "
           f"{(~ca.admissible_negative_membrane).sum()} of {len(ca)} fits require opposite-sign charge.",
+          "The reference charge is reconstructed from the same ion inventory, not an independent IEC/hydration measurement.",
           "Negative apparent charges are inadmissible for the negatively charged membrane.",
           "\nSame-charge Donnan factors cancel: alpha_Li/Na equals the ratio of transfer",
           "and activity prefactors. A charge-only model with equal prefactors gives 1.",

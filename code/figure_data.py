@@ -10,17 +10,6 @@ ROOT = Path(__file__).resolve().parents[1]
 RESULTS = ROOT / "results"
 
 
-def wilson_interval(probability, trials):
-    """95% Wilson interval for the Monte Carlo detection proportion."""
-    if not np.isfinite(probability):
-        return np.nan, np.nan
-    z = 1.959963984540054
-    denom = 1 + z*z/trials
-    mid = (probability + z*z/(2*trials))/denom
-    half = z*np.sqrt(probability*(1-probability)/trials + z*z/(4*trials*trials))/denom
-    return mid-half, mid+half
-
-
 def export_figure_data(output_dir=None):
     out = (Path(output_dir) if output_dir else ROOT / "figures") / "source_data"
     out.mkdir(parents=True, exist_ok=True)
@@ -71,39 +60,77 @@ def export_figure_data(output_dir=None):
                             published_min=group.r_published_equal_alpha.min(),
                             published_max=group.r_published_equal_alpha.max()))
     tables["fig3_series_means.csv"] = pd.DataFrame(summary)
-    ident = pd.read_csv(RESULTS / "identifiability.csv")
-    for basis in ("exact", "uncertain"):
-        limits = [wilson_interval(p, n) for p, n in
-                  zip(ident[f"power_baseline_{basis}"], ident.n_trials)]
-        ident[f"power_{basis}_ci_low"] = [v[0] for v in limits]
-        ident[f"power_{basis}_ci_high"] = [v[1] for v in limits]
-    tables["fig4_identifiability.csv"] = ident
+    tables["fig4_identifiability_basis.csv"] = pd.read_csv(
+        RESULTS / "identifiability/identifiability_basis_grid.csv")
+    tables["fig4_identifiability_power.csv"] = pd.read_csv(
+        RESULTS / "identifiability/power_robustness.csv")
     tables["fig5_apparent_charge.csv"] = pd.read_csv(RESULTS / "apparent_fixed_charge.csv")
     tables["fig5_transferability.csv"] = pd.read_csv(RESULTS / "dle_transferability.csv").merge(
         part.query('membrane == "Nafion117" and salt == "MgCl2"')[["c_ext", "co_sd"]],
         on="c_ext", validate="one_to_one")
-    curves = pd.read_csv(RESULTS / "ion_specific_curves.csv")
-    tables["fig5_exchange_curves.csv"] = curves[np.isclose(curves.xi, 3.1)].copy()
+    curves = pd.read_csv(RESULTS / "lithium/reference_curves.csv")
+    tables["fig5_exchange_curves.csv"] = curves.copy()
     required = {(y, co) for y in (.01, .1, .5) for co in (0., .5, 1.)}
     present = set(zip(tables["fig5_exchange_curves.csv"].y,
                       tables["fig5_exchange_curves.csv"].coion_to_fixed_charge))
     if not required <= present:
         raise ValueError("Run ion_specific.py to generate every plotted exchange case")
+    supplemental = {
+        "figS1_charge_compensation.csv": "charge/compensation_profile.csv",
+        "figS2_constant_association.csv": "sulfate/constant_association_parameters.csv",
+        "figS2_neutral_pair_profile.csv": "sulfate/neutral_pair_profile.csv",
+        "figS2_neutral_pair_constraints.csv": "sulfate/neutral_pair_point_constraints.csv",
+        "figS2_species_comparison.csv": "sulfate/species_model_comparison.csv",
+        "figS3_lithium_capacity.csv": "lithium/capacity_preference_map.csv",
+    }
+    for name, relative in supplemental.items():
+        tables[name] = pd.read_csv(RESULTS / relative)
+    # Every exported table names the exact generated or measured inputs from
+    # which it was copied or derived.  The hashes make stale plots detectable.
+    sorption_inputs = ["results/partitioning.csv", "results/ion_pairing.csv",
+                       "data/sorption_published.csv"]
+    origins = {
+        "fig1_screening_curve.csv": ["code/hpm/screening.py", "code/hpm/constants.py"],
+        "fig1_screening_ranges.csv": ["results/partitioning.csv", "results/interior_ionic_strength.csv"],
+        "fig2_sorption.csv": sorption_inputs,
+        "fig3_residuals.csv": sorption_inputs,
+        "fig3_series_means.csv": sorption_inputs,
+        "fig4_identifiability_basis.csv": ["results/identifiability/identifiability_basis_grid.csv"],
+        "fig4_identifiability_power.csv": ["results/identifiability/power_robustness.csv"],
+        "fig5_apparent_charge.csv": ["results/apparent_fixed_charge.csv"],
+        "fig5_transferability.csv": ["results/dle_transferability.csv", "results/partitioning.csv"],
+        "fig5_exchange_curves.csv": ["results/lithium/reference_curves.csv"],
+        **{name: ["results/" + relative] for name, relative in supplemental.items()},
+    }
+    figure_tables = {
+        "fig1_screening_regimes": ["fig1_screening_curve.csv", "fig1_screening_ranges.csv"],
+        "fig2_coion_sorption": ["fig2_sorption.csv"],
+        "fig3_residuals": ["fig3_residuals.csv", "fig3_series_means.csv"],
+        "fig4_identifiability": ["fig4_identifiability_basis.csv", "fig4_identifiability_power.csv"],
+        "fig5_dle": ["fig5_apparent_charge.csv", "fig5_transferability.csv", "fig5_exchange_curves.csv"],
+        "figS1_charge_compensation": ["figS1_charge_compensation.csv"],
+        "figS2_sulfate_sensitivity": [name for name in supplemental if name.startswith("figS2_")],
+        "figS3_lithium_capacity": ["figS3_lithium_capacity.csv"],
+    }
     entries = []
     for name, table in tables.items():
         path = out / name
         table.to_csv(path, index=False)
         entries.append(dict(file=name, rows=len(table), columns=list(table.columns),
+                            inputs=origins[name],
                             sha256=hashlib.sha256(path.read_bytes()).hexdigest()))
-    inputs = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
-              for p in sorted(RESULTS.glob("*.csv"))}
+    inputs = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest()
+              for name in sorted({p for paths in origins.values() for p in paths})}
     manifest = {"tables": entries, "input_sha256": inputs,
+                "figure_tables": figure_tables,
                 "sorption_lines": "straight connections of calculated points; no fitted smoothing",
                 "measurement_error_bars": "reported co-ion standard deviations only",
                 "residual_range_bars": "min-to-max of five concentration-dependent residuals for each model; not statistical uncertainty",
                 "power_error_bars": "95% Wilson intervals for Monte Carlo proportions",
                 "screening_curve": "dilute Debye reference, not a measured membrane decay length",
-                "lithium_curves": "conditional reservoir illustration, no lithium validation"}
+                "lithium_curves": "independent assumed selective capacity; conditional reservoir illustration, no lithium validation",
+                "supplemental_uncertainty": "FigS2 whiskers vary uptake by reported +/-2 SD with other model inputs fixed; FigS1 exact-fit curves are not confidence contours",
+                "generation": "python code/make_figures.py"}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2)+"\n")
     print(f"  exported {len(tables)} numerical figure tables to {out}")
     return out
