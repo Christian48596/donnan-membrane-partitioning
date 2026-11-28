@@ -7,7 +7,7 @@
     "tick_pt": 9,
     "legend_pt": 9,
     "text_pt": 9,
-    "panel_label_pt": 11,
+    "panel_label_pt": 9,
     "minimum_text_pt": 9,
     "raster_dpi": 600,
     "formats": [
@@ -27,21 +27,26 @@
       "files": [
         {
           "path": "fig1_screening_regimes.pdf",
-          "sha256": "00b9469efbc0d73640a13652828cee741b12b26ad57ba5a0e07b46ed91d0a3a7"
+          "sha256": "2fac7a2cc02822ded6118937d918f2dec57281f09042ad78ac025e487cf274dd"
         },
         {
           "path": "fig1_screening_regimes.svg",
-          "sha256": "e272b9c886924ec67997d29e952ad890ac3fea9cc0a0aca2ffa7e05e35dc6b50"
+          "sha256": "79fd8d26dfcb0655b40fcc7d983f6fb9b34232f07757942c337735743a64eba9"
         },
         {
           "path": "fig1_screening_regimes.png",
-          "sha256": "d802ccb269564a6df5b1de876b8869bef1d3d0c50fbb78a338153d1fd5faacc0"
+          "sha256": "1c50d91bfde72b8e1ba8ed52d5bb1ca9281e7774be553fa9d80d3a68c9b15887"
         },
         {
           "path": "fig1_screening_regimes.tif",
-          "sha256": "1d6094eef8ab723f906717429a7371df49cce60f60f3cda078de7181efe9265b"
+          "sha256": "5ff0fc0c061628665162024081c318aa44b1d1c692d46d34cf5193280b56323a"
         }
-      ]
+      ],
+      "source_data": [
+        "fig1_screening_curve.csv",
+        "fig1_screening_ranges.csv"
+      ],
+      "caption": "Dilute Debye screening reference for water at 298.15 K, compared with an assumed ion diameter $d=\\SI{0.30}{\\nano\\metre}$. The grey region, labelled \\textit{Below ion size}, denotes $\\lambda_{\\mathrm D}<d$: the extrapolated dilute-solution screening length is smaller than the assumed ion diameter. The crossing occurs at $I^*=\\SI{1.03}{\\mol\\per\\litre}$. This comparison is a molecular-scale diagnostic, not a measurement of membrane correlation lengths or evidence of a failure of thermodynamic Donnan equilibrium."
     },
     {
       "stem": "fig2_coion_sorption",
@@ -52,21 +57,25 @@
       "files": [
         {
           "path": "fig2_coion_sorption.pdf",
-          "sha256": "a98883198e9ecd8b750cb9c11e452b27c0dc60cdaae629e69faa1e668c82ab1d"
+          "sha256": "cb83251c2ad8ec4bfda3a30cce87fb8c344e64e914b2bc19673208b43740c72a"
         },
         {
           "path": "fig2_coion_sorption.svg",
-          "sha256": "9e3041228f5eeb2445094438a45e443788d0e936fdec11e70efe4cf4e3535019"
+          "sha256": "2531d0490e11dc97620db7a0abb003e653a577bebb4a091cd306c6e4d4ded046"
         },
         {
           "path": "fig2_coion_sorption.png",
-          "sha256": "f043a57af9c9351cad26a55bebdfafc2fc312b475799b616c3d09c062a74d13e"
+          "sha256": "67ce486af846f7077d1136156815b3bb9f26cc113c4ef598309b72dbbc0d0b2f"
         },
         {
           "path": "fig2_coion_sorption.tif",
-          "sha256": "953562f634eb18cab71e4681ed080732c3e8af206205af87a52bbfe3401ce758"
+          "sha256": "1fe14bad86311ed1331b6398e88472e50317e10e597feb3f8e24be421992580e"
         }
-      ]
+      ],
+      "source_data": [
+        "fig2_sorption.csv"
+      ],
+      "caption": "Measured chloride or total sulfate uptake (open circles), with reported standard deviations, compared with four activity/speciation treatments. Chloride data in (a,b) are from Sujanani \\textit{et al.} (2021) \\citep{Sujanani2021Nafion}; total sulfate data in (c--f) are from Sujanani \\textit{et al.} (2023) \\citep{Sujanani2023IonPairing}. Panel legends identify the membrane, salt and source. The sulfate axes report total analytical uptake, including ion pairs. Green curves evaluate the weighted closure in the 2023 supporting-information equations S57/S70 at $\\alpha^{\\mathrm m}=\\alpha^{\\mathrm s}$; they do not reproduce the authors' fitted membrane association fractions. Conditional species equilibrium assumes unit partitioning for neutral \\chem{MgSO_4}. Lines connect predictions at five tabulated concentrations. $C_s^{\\mathrm s}$ is the external analytical salt concentration; membrane uptake is per litre of sorbed water."
     },
     {
       "stem": "fig3_residuals",
@@ -77,46 +86,56 @@
       "files": [
         {
           "path": "fig3_residuals.pdf",
-          "sha256": "c83b4801ea5d40ac9b2118fe4512e177f199b635412593c3e34571a235a472a1"
+          "sha256": "dcc9587098d1e02324cd88f0c65fd9fe546d363595dee6c15ed1abe5a3fb96f7"
         },
         {
           "path": "fig3_residuals.svg",
-          "sha256": "3f1a8aee6c96e24192a6fb41c76ae21b1f4719e846b719a43a80db81bd6a94f8"
+          "sha256": "8683a951343c0bf3fcc0f48deac88f81b489b7f7be4559f32cc38ba2982e4f24"
         },
         {
           "path": "fig3_residuals.png",
-          "sha256": "333693120fbeb4323895b6d2d1fcc2d00321f2d4447a20aadffebaa6a9c8a9a0"
+          "sha256": "187b262e8e9467e7b1622fe76e2cbbbdbc08c5ac6e9a070515cf37a49818d3e1"
         },
         {
           "path": "fig3_residuals.tif",
-          "sha256": "aefa147645269343bf4b87dc5dc8ede0b7577b9e7ebab50246ff2fdbb9acfc21"
+          "sha256": "cb50b25617e7db3306d71146d96bab15937e63986c0b2f1d38239f29eecc5462"
         }
-      ]
+      ],
+      "source_data": [
+        "fig3_residuals.csv",
+        "fig3_series_means.csv"
+      ],
+      "caption": "Natural-log uptake residuals for (a) ideal membrane activities and (b) Manning--Donnan activities, on identical axis scales. The shared legend identifies the complete membrane--salt series: filled markers and solid lines denote Nafion~117; open markers and dashed lines denote CR-61. (c) Series means for Manning--Donnan, conditional species equilibrium and the weighted closure of Sujanani \\textit{et al.} (2023) \\citep{Sujanani2023IonPairing}, evaluated with $\\alpha^{\\mathrm m}=\\alpha^{\\mathrm s}$. For every model shown, whiskers span the minimum and maximum residual across the same five external concentrations. They are concentration-dependent ranges, not standard deviations or confidence intervals. The three model means occupy separate, vertically offset positions within each labelled membrane--salt row. Chloride series have no association-model entries. Here $r=\\ln(C_{\\mathrm{obs}}/C_{\\mathrm{pred}})$, $I^{\\mathrm s}$ is the fully dissociated external ionic-strength reference, and $\\bar r$ is the arithmetic mean of five residuals. Analytical sulfate residuals refer to total sulfate uptake. Residuals are dimensionless."
     },
     {
       "stem": "fig4_identifiability",
-      "width_mm": 83.0,
-      "height_mm": 90.0,
+      "width_mm": 171.0,
+      "height_mm": 96.0,
       "minimum_text_pt": 9.0,
       "layout_bounds_check": "passed",
       "files": [
         {
           "path": "fig4_identifiability.pdf",
-          "sha256": "aa1942fdc99c61958903e0ae96b635bb65ee556d2b5675a01626efad9676a685"
+          "sha256": "f0f0464332835cde49281354ee9c1ef734be6c4ef040476942db25a65cc39736"
         },
         {
           "path": "fig4_identifiability.svg",
-          "sha256": "f9953c336452f7b3f52badf1df3f882d62d8c44888d442fdec5e4bee59623e0c"
+          "sha256": "ce73e9e93b094bf08b30bef962131a4c403ecefa13842cc4e2154a55f844249d"
         },
         {
           "path": "fig4_identifiability.png",
-          "sha256": "16de215c8efd21aa154ded2e1f92d010ff84a2ede1f0acae0c3e5c3aec471cb1"
+          "sha256": "8e51a910a94d6e3ee55d04a6f9951d98b2f9eebc63abdc0aa3c4ce4ec422039b"
         },
         {
           "path": "fig4_identifiability.tif",
-          "sha256": "8e7679bca913747527907b4fc7da858c4e510cefa37d755ee77f384643bb0dec"
+          "sha256": "fedd9903c20f5ef3601d4e1288b2bb7d03082243710365e55b32ca2627b9b9e5"
         }
-      ]
+      ],
+      "source_data": [
+        "fig4_identifiability_basis.csv",
+        "fig4_identifiability_power.csv"
+      ],
+      "caption": "Revised prospective design with five matched stoichiometric ionic strengths from 0.1 to 3.0 M. (a) Smallest informative singular value of normalised variance columns after projecting out nuisance responses, for three- and four-salt panels measuring both charge signs. All corresponding co-ion-only variance rank gains are zero. (b) Four-salt power versus variance amplitude with onset 1 M and within-salt counter-ion/co-ion error correlations $\\rho=-0.5,0,0.5$. The flexible basis, prescribed log standard deviation 0.10 and 3000 trials are used. Whiskers are 95\\% Wilson intervals for the simulated fraction. The central independent-error case at amplitude 1 has power 0.484. These are design calculations, not evidence of a variance mechanism."
     },
     {
       "stem": "fig5_dle",
@@ -127,21 +146,117 @@
       "files": [
         {
           "path": "fig5_dle.pdf",
-          "sha256": "14a7f73a95b74e8ffb0a4eda3ed2e7d4b0f76eda694bc0304552d41f7e2714ef"
+          "sha256": "7fce2725c87241a82e3c5965440926104c4321fb9f9fb654a087e3f6f2479f24"
         },
         {
           "path": "fig5_dle.svg",
-          "sha256": "ee8e5058a5cccf7ac369e0ce94fe676100288b824d682fa498e0126fb9ce819d"
+          "sha256": "a727c4e04a2e1ba7005cfc2b3fccf7faa01f644b3d27b108ec355e811f5b9ad7"
         },
         {
           "path": "fig5_dle.png",
-          "sha256": "fba2f88687fbbe7056b0b18c8af4e3426a684f05960a3ec2ab4c1a914241a30e"
+          "sha256": "5a32edd2eefe5950602defe1c5ad620dc9667b44314a9274a393a1f552645d4f"
         },
         {
           "path": "fig5_dle.tif",
-          "sha256": "41d29a782332b1fb205f03d826e0f0470241e4406d9d3d12ad836a47837df798"
+          "sha256": "b88f5b2190d37dfbb81fdd15346cebe9ed96d7cfc9d163dedb6fcc1808f6a96e"
         }
-      ]
+      ],
+      "source_data": [
+        "fig5_apparent_charge.csv",
+        "fig5_transferability.csv",
+        "fig5_exchange_curves.csv"
+      ],
+      "caption": "(a) Signed ideal-model apparent charge versus the charge-balance reference, with a symmetric logarithmic vertical scale. Filled markers denote Nafion~117; open markers denote CR-61. The dashed line is the identity. Grey shading marks negative apparent charge. (b) Apparent charge calibrated at the Nafion NaCl reference condition and transferred to MgCl$_2$. Open circles show measured chloride uptake from Sujanani et al. (2021), with reported standard deviations. Manning predictions use the condition-specific charge balance. (c) Conditional lithium/sodium exchange selectivity for reservoir lithium fractions $y=0.5$, 0.1 and 0.01, with negligible co-ion uptake. (d) Co-ion dilution of selective capacity at $y=0.5$. Panels (c,d) use independently assumed selective fraction $s=0.677419$, $q=\\Gamma_f=1$ and ideal selective-population mixing. Dashed lines are model-conditional limits. They are not measured Nafion or CR-61 lithium performance. All membrane concentrations are per litre of sorbed water. Exchange constants and analytical selectivities are dimensionless."
+    },
+    {
+      "stem": "figS1_charge_compensation",
+      "width_mm": 171.0,
+      "height_mm": 85.0,
+      "minimum_text_pt": 9.0,
+      "layout_bounds_check": "passed",
+      "files": [
+        {
+          "path": "figS1_charge_compensation.pdf",
+          "sha256": "7b6356311cdbee593397ef0292e9e50b37f7a15740182793cadaa50d6f43d9bc"
+        },
+        {
+          "path": "figS1_charge_compensation.svg",
+          "sha256": "3256a27efe26103c3d6328a3a1c18db826b00a0994558c6058eed404c9c02f39"
+        },
+        {
+          "path": "figS1_charge_compensation.png",
+          "sha256": "ef731f9d4219d307863db84367fc5d0d158ab50524b78b4c481bc291e2f693fc"
+        },
+        {
+          "path": "figS1_charge_compensation.tif",
+          "sha256": "87dc5fe8d250e6dbe8c755810766bf53c3f9ea7adc9417f89c9495e982df806d"
+        }
+      ],
+      "source_data": [
+        "figS1_charge_compensation.csv"
+      ],
+      "caption": "Exact-fit transfer/activity compensation profiles for representative Nafion chloride and sulfate conditions: (a) NaCl at 0.01 M and (b) Na$_2$SO$_4$ at 0.10 M. Each point reproduces a single specified uptake within the chosen fully dissociated closure. Sulfate refers to analytical total uptake; the curve is not a measured free-sulfate transfer factor. Curves are neither confidence contours nor measurements of a physical transfer factor."
+    },
+    {
+      "stem": "figS2_sulfate_sensitivity",
+      "width_mm": 171.0,
+      "height_mm": 177.0,
+      "minimum_text_pt": 9.0,
+      "layout_bounds_check": "passed",
+      "files": [
+        {
+          "path": "figS2_sulfate_sensitivity.pdf",
+          "sha256": "eee5762e4bc6392cffa302a6afd186b9de0d84049ff2484f148745b6cd80c6a1"
+        },
+        {
+          "path": "figS2_sulfate_sensitivity.svg",
+          "sha256": "0aef4c66ed4812c4da9024ca389b1506bdc4e33fb1d00bab905011ff0f04b72b"
+        },
+        {
+          "path": "figS2_sulfate_sensitivity.png",
+          "sha256": "a633b7fd21c6131b9a83aa3f60d643de4b718f7f6b9b4384468c49dd5eb7cbef"
+        },
+        {
+          "path": "figS2_sulfate_sensitivity.tif",
+          "sha256": "769f6111626fa4141005a912aa2330c5aae9cbc66ad3966b7e5e2fa10ed8458b"
+        }
+      ],
+      "source_data": [
+        "figS2_constant_association.csv",
+        "figS2_neutral_pair_profile.csv",
+        "figS2_neutral_pair_constraints.csv",
+        "figS2_species_comparison.csv"
+      ],
+      "caption": "Sulfate closure sensitivity. (a) Conductivity-derived reservoir pair fractions and recalculated fractions with one constant $K_a$ per salt. (b) Descriptive residual profiles for neutral-pair transfer, using the statewise reservoir inputs. (c) Pointwise $k_P$ required by uptake values; whiskers propagate reported uptake $\\pm2$ standard deviations only, with other model inputs fixed. (d) Conditional membrane pair fractions with the constant-$K_a$ closure. None of these calculated species fractions constitutes an independent speciation measurement."
+    },
+    {
+      "stem": "figS3_lithium_capacity",
+      "width_mm": 171.0,
+      "height_mm": 93.0,
+      "minimum_text_pt": 9.0,
+      "layout_bounds_check": "passed",
+      "files": [
+        {
+          "path": "figS3_lithium_capacity.pdf",
+          "sha256": "e06798235231fb5a87e882c817765f72f348598d92019f02c6ed1893ce576cf8"
+        },
+        {
+          "path": "figS3_lithium_capacity.svg",
+          "sha256": "7caeb7673c74bf7fd5e8a2b0ae479bdeab578482074ab12ba0aaef12a4a4f81a"
+        },
+        {
+          "path": "figS3_lithium_capacity.png",
+          "sha256": "bc927050d3d8983d805e945e783495c94cff59821403f9f034c42e7c2e593807"
+        },
+        {
+          "path": "figS3_lithium_capacity.tif",
+          "sha256": "b427b6e8cdfe3c8ab0ee65bed500c7d9f03dd1fe77c1735bb3e656238577936e"
+        }
+      ],
+      "source_data": [
+        "figS3_lithium_capacity.csv"
+      ],
+      "caption": "Conditional analytical Li/Na selectivity versus independent selective population weight $w$ and free-ion preference $q$, for $K_{\\rm ex}=100$ and $\\Gamma_f=1$. Panels use (a) $y=0.01$ and (b) $y=0.50$. Colour shows $\\log_{10}\\alpha_{\\rm Li/Na}$; white contours show selectivity. The domain is assumed; there is no measured lithium operating region for the benchmark membranes. Changing $q$ at fixed $\\Gamma_f$ represents transfer/reservoir-factor changes."
     }
   ],
   "figure_data": {
@@ -157,7 +272,11 @@
           "temperature_K",
           "relative_permittivity"
         ],
-        "sha256": "745d582b2a885cde93543321d2435ffa2fcb12084a3b8f23711105afbb58fb4d"
+        "inputs": [
+          "code/hpm/screening.py",
+          "code/hpm/constants.py"
+        ],
+        "sha256": "ebd88aeab3e6c5cf0d398fedda103d8a877ae08f01d564a9c3c5164147c19df1"
       },
       {
         "file": "fig1_screening_ranges.csv",
@@ -168,7 +287,11 @@
           "upper_M",
           "basis"
         ],
-        "sha256": "6d691ba2f09f3e40d31b50ae829006d57c5a3457654ee780786869633d863d3d"
+        "inputs": [
+          "results/partitioning.csv",
+          "results/interior_ionic_strength.csv"
+        ],
+        "sha256": "041e401ae8784a2b96a1f28738b28f1b46a4989513109adbf618fdbfe0c35d63"
       },
       {
         "file": "fig2_sorption.csv",
@@ -202,7 +325,12 @@
           "source",
           "measurement_reference"
         ],
-        "sha256": "1cff0ad14070ec6339a64d7a89bf69d003b91c866f4b80bceea8e918b600e455"
+        "inputs": [
+          "results/partitioning.csv",
+          "results/ion_pairing.csv",
+          "data/sorption_published.csv"
+        ],
+        "sha256": "3f9e7877990e8d63c39fd10a6206b2d39719072a4fec7091c44bd861ff238f37"
       },
       {
         "file": "fig3_residuals.csv",
@@ -236,7 +364,12 @@
           "source",
           "measurement_reference"
         ],
-        "sha256": "1cff0ad14070ec6339a64d7a89bf69d003b91c866f4b80bceea8e918b600e455"
+        "inputs": [
+          "results/partitioning.csv",
+          "results/ion_pairing.csv",
+          "data/sorption_published.csv"
+        ],
+        "sha256": "3f9e7877990e8d63c39fd10a6206b2d39719072a4fec7091c44bd861ff238f37"
       },
       {
         "file": "fig3_series_means.csv",
@@ -255,42 +388,58 @@
           "published_min",
           "published_max"
         ],
-        "sha256": "585d812c65c20ac7c8f327baf58721dbf3fae38e0d211b5b632e855e4f468700"
+        "inputs": [
+          "results/partitioning.csv",
+          "results/ion_pairing.csv",
+          "data/sorption_published.csv"
+        ],
+        "sha256": "074bc9fa344a4387f29fdda19876220ec19a52bb3ee39d3105a3261189eb2685"
       },
       {
-        "file": "fig4_identifiability.csv",
-        "rows": 5,
+        "file": "fig4_identifiability_basis.csv",
+        "rows": 16,
         "columns": [
-          "panel",
-          "prospective_independent_counterions",
-          "n_measurements",
-          "rank_without_mu",
-          "rank_with_mu",
-          "cond_without_mu",
-          "cond_with_mu",
-          "counter_ion_valence_contrast",
-          "full_design_rank",
-          "full_design_columns",
-          "variance_added_rank",
-          "psi2_identifiable_given_baseline_error",
-          "power_baseline_exact",
-          "power_baseline_uncertain",
-          "variance_df_exact",
-          "variance_df_uncertain",
-          "residual_df_uncertain",
-          "I_min_external_M",
-          "I_max_external_M",
-          "sigma_log_residual",
-          "n_I",
-          "n_trials",
-          "seed",
-          "note",
-          "power_exact_ci_low",
-          "power_exact_ci_high",
-          "power_uncertain_ci_low",
-          "power_uncertain_ci_high"
+          "basis",
+          "n_salts",
+          "both_signs",
+          "rho",
+          "n_obs",
+          "rank_null",
+          "rank_alt",
+          "variance_rank_gain",
+          "residual_df",
+          "smin_informative",
+          "smax_informative"
         ],
-        "sha256": "f41a0129ccc732434d01d5133755d7637505f367deb360ee30fef98db1455eca"
+        "inputs": [
+          "results/identifiability/identifiability_basis_grid.csv"
+        ],
+        "sha256": "219acc1ac50a9eb484cf467b156400f66e991aa520608189caf78e0d76e378c1"
+      },
+      {
+        "file": "fig4_identifiability_power.csv",
+        "rows": 37,
+        "columns": [
+          "scenario",
+          "amplitude",
+          "onset_M",
+          "rho",
+          "Imax_M",
+          "trials",
+          "sigma_log",
+          "smin_informative",
+          "power",
+          "rejections",
+          "wilson_low",
+          "wilson_high",
+          "df_gain",
+          "df_residual",
+          "test_defined"
+        ],
+        "inputs": [
+          "results/identifiability/power_robustness.csv"
+        ],
+        "sha256": "527e13f1436fd5360a8c7b2937291cf312c3b44444f0e975d2620972bb44c281"
       },
       {
         "file": "fig5_apparent_charge.csv",
@@ -304,7 +453,10 @@
           "admissible_negative_membrane",
           "charge_underestimate_factor"
         ],
-        "sha256": "ceb166d64ced1c8935e7d4095fd5d91453beba33e1a0ddd9ebcc55e38d0bb7e9"
+        "inputs": [
+          "results/apparent_fixed_charge.csv"
+        ],
+        "sha256": "5a7635f0adee43c31ac865526ba8f52287cbbe9995216d3c2258d74d82249a0f"
       },
       {
         "file": "fig5_transferability.csv",
@@ -321,13 +473,18 @@
           "calibration_feed_M",
           "co_sd"
         ],
-        "sha256": "f5793e3042eaaad017692f8dd9635e4daa5b6f1446912af712dcd851434a5f07"
+        "inputs": [
+          "results/dle_transferability.csv",
+          "results/partitioning.csv"
+        ],
+        "sha256": "bf64666ba298b3d6139803926a182bf755ab985ef94d45cce90311e2d81471b5"
       },
       {
         "file": "fig5_exchange_curves.csv",
         "rows": 2700,
         "columns": [
-          "xi",
+          "selective_fraction",
+          "w",
           "y",
           "coion_to_fixed_charge",
           "K_ex",
@@ -336,30 +493,190 @@
           "q",
           "Gamma_f"
         ],
-        "sha256": "bc9ddd02c19ba64c83a6b5bfa402c1ca2fd7946c117a470bce573f0b785c0748"
+        "inputs": [
+          "results/lithium/reference_curves.csv"
+        ],
+        "sha256": "ebcd7576a5f6b1d6d6354f5fac0dd89141eca74415f8ba63bd1a310200bf8d33"
+      },
+      {
+        "file": "figS1_charge_compensation.csv",
+        "rows": 240,
+        "columns": [
+          "salt",
+          "c_ext",
+          "xi",
+          "h_counterion",
+          "h_coion_exactfit",
+          "pred",
+          "obs"
+        ],
+        "inputs": [
+          "results/charge/compensation_profile.csv"
+        ],
+        "sha256": "ddf53b0057b194a28d4c201b430494d67d6aa8d339627668b87ba92bb7834b1d"
+      },
+      {
+        "file": "figS2_constant_association.csv",
+        "rows": 10,
+        "columns": [
+          "salt",
+          "C_external_M",
+          "alpha_input",
+          "K_eff",
+          "Ka_constant",
+          "alpha_constant",
+          "alpha_residual"
+        ],
+        "inputs": [
+          "results/sulfate/constant_association_parameters.csv"
+        ],
+        "sha256": "8b51446c13ba5bdba70448f354be678bbeed22f7f0e2f2ab441c64ed2ae662db"
+      },
+      {
+        "file": "figS2_neutral_pair_profile.csv",
+        "rows": 606,
+        "columns": [
+          "membrane",
+          "variant",
+          "kP",
+          "Delta_mu_kJ_mol",
+          "n",
+          "mean_log_residual",
+          "RMS_log_residual",
+          "weighted_RMS_log",
+          "RMS_standardized_log",
+          "max_fold_error"
+        ],
+        "inputs": [
+          "results/sulfate/neutral_pair_profile.csv"
+        ],
+        "sha256": "614c357ef444859cd6337f444270486bc6c85c0c3392ce63e43665d7b02792e1"
+      },
+      {
+        "file": "figS2_neutral_pair_constraints.csv",
+        "rows": 10,
+        "columns": [
+          "membrane",
+          "C_external_M",
+          "kP_exact",
+          "kP_upper_no_free",
+          "kP_1sd_low",
+          "kP_1sd_high",
+          "kP_2sd_low",
+          "kP_2sd_high"
+        ],
+        "inputs": [
+          "results/sulfate/neutral_pair_point_constraints.csv"
+        ],
+        "sha256": "07f75bf33926bceee9287fb5f111027da3e746795776dae3b6e41846db99a684"
+      },
+      {
+        "file": "figS2_species_comparison.csv",
+        "rows": 20,
+        "columns": [
+          "membrane",
+          "salt",
+          "C_external_M",
+          "observed_M",
+          "sd_M",
+          "fully_dissociated_Pitzer",
+          "fully_dissociated_TJ",
+          "statewise_species",
+          "constant_K_species",
+          "alpha_m_statewise",
+          "alpha_m_constant",
+          "alpha_s_constant",
+          "cycle_error_constant"
+        ],
+        "inputs": [
+          "results/sulfate/species_model_comparison.csv"
+        ],
+        "sha256": "f826da38a27659239da3c62ea8db3e88a9a224398f2ff7e7ff43d15835e7c3a4"
+      },
+      {
+        "file": "figS3_lithium_capacity.csv",
+        "rows": 51842,
+        "columns": [
+          "y",
+          "w",
+          "q",
+          "Kex",
+          "Gamma_f",
+          "alpha"
+        ],
+        "inputs": [
+          "results/lithium/capacity_preference_map.csv"
+        ],
+        "sha256": "aab51b0f9c96521189857db8609ed96b8357ef73e59943bf04b7c3a81e0ac043"
       }
     ],
     "input_sha256": {
-      "results/activity_basis.csv": "891a82e2055654cbf97643a267ff0cfa99d182f39ff5522dd82543385abbbbea",
-      "results/apparent_fixed_charge.csv": "2e88fc9238ffb5eaf1d5dac52d0615bccdcd82e96f3ae5d988b985e9fbe39778",
-      "results/cumulant_check.csv": "457b944c61999a60ec8f80f0ab5a93a0ca810cf952b95b24c65cd54ad1de5f74",
-      "results/dle_like_valence.csv": "ad1a165f9d0580d07cf8ae31dc45d5ac90b6cb33b3d8a5539294358c9552dfa6",
-      "results/dle_transferability.csv": "a005d665d1ecd39fae2f2172692b70dc711f10cabf7c514c666ed16e72b78f6e",
-      "results/identifiability.csv": "0eec8995eb7d398daca7e52a400782821dde43ca91b19114510e7a9682e56963",
-      "results/interior_ionic_strength.csv": "24be98c1aa1343c9b47e62369b4384b0513e9bb42d56f26cca915c06e2ca1aed",
-      "results/ion_pairing.csv": "c0d52d18e701ce4cd7cd79ec6c1309b826a8f2effcc6b81a57ec5b4df83b463c",
-      "results/ion_specific_curves.csv": "a0a79f384bfbe727a2f898cebec7aeb22dc207836dbb68902998fe343f451f0b",
-      "results/ion_specific_finite_bath.csv": "ce97ea225821907a29ff1d46d6d3b1e01d2f226a4d21ea940991486a7e1b0f10",
-      "results/ion_specific_requirements.csv": "799ce938f1894cdd8c74331d497eb1dd9c9944b1c1ab40a38e655748ed174026",
-      "results/partitioning.csv": "c0f346a5f950ac239e14818d3e5ab89a80126976457f4dfe405f5dae1c925267",
-      "results/series_summary.csv": "f7c2bf8ee072c79ca921bbd90b8b8bf843c86406445f1dc649c41b507d686d26",
-      "results/validation.csv": "954eb33da1666111728065089214b54d3c34633d2fa1bbc5e31c5a81431a6382"
+      "code/hpm/constants.py": "f86ce91b171433268d6b2d1d729fedbf1e8daeab02f5dd760b5c9ff6a564bb13",
+      "code/hpm/screening.py": "53fa8e55a6768a00c9b221821bc468609537d448218a6021c272fc762933cb74",
+      "data/sorption_published.csv": "9fe1bc96c3874228526c166fdd3126d7dd005998a0077852ea20b954b5a45c25",
+      "results/apparent_fixed_charge.csv": "a5eff9407dc52f46585c537cd6e5eb61056e76815bc9fdffd0ba7ee8a22506f0",
+      "results/charge/compensation_profile.csv": "1d155dd347574d7b017c930270399f33a6855204885312e60946efc4dcea2607",
+      "results/dle_transferability.csv": "18364ca512812fff9ca497be6f2e56cf7fc506f38f847797c25e7a9113d4fa2c",
+      "results/identifiability/identifiability_basis_grid.csv": "65c8470e4b8913510a84dd779d78b86ebd4b5d77d60052b4633160762c3d0a0e",
+      "results/identifiability/power_robustness.csv": "0fe1a055246ff1c96cb27bca12515f0d65e64f28695232bcea5e654c93b8df07",
+      "results/interior_ionic_strength.csv": "6653e10448816abf72f6f4b75728a401cef84b466eb1a60733d6349df2f635c8",
+      "results/ion_pairing.csv": "04951dfd4d06172ff4cd46de0b41b7301e5cd4a389447c50dd4893d08fd926fe",
+      "results/lithium/capacity_preference_map.csv": "d00f4d37aba177c977c16f32a5147b887a72beea49fbb6be60b696b8ad984d68",
+      "results/lithium/reference_curves.csv": "582dcbb826fc8c0bea42695b2d0b1322259574ab2a7bf832f9b38baf4168b91f",
+      "results/partitioning.csv": "bd0d5c575ea7aac252aa98e1c0663b16ca9929f861bc63c90c43714f2e7a962a",
+      "results/sulfate/constant_association_parameters.csv": "4663866de38d71abaa7d75119ce4ddcf874dd58e28be650cf1d3a7a45114913d",
+      "results/sulfate/neutral_pair_point_constraints.csv": "2f6698ef73056a25e4d55a503927611796a6996f758601e399236e1200abe32e",
+      "results/sulfate/neutral_pair_profile.csv": "ead7c3c6fd849f9582c05c6513d2b937b8eea9fef2783dee24e98b0cd4e0d73f",
+      "results/sulfate/species_model_comparison.csv": "7cefbaba846ddc86ac1f57517117836878187502a5523f81a49f8542be1916d6"
+    },
+    "figure_tables": {
+      "fig1_screening_regimes": [
+        "fig1_screening_curve.csv",
+        "fig1_screening_ranges.csv"
+      ],
+      "fig2_coion_sorption": [
+        "fig2_sorption.csv"
+      ],
+      "fig3_residuals": [
+        "fig3_residuals.csv",
+        "fig3_series_means.csv"
+      ],
+      "fig4_identifiability": [
+        "fig4_identifiability_basis.csv",
+        "fig4_identifiability_power.csv"
+      ],
+      "fig5_dle": [
+        "fig5_apparent_charge.csv",
+        "fig5_transferability.csv",
+        "fig5_exchange_curves.csv"
+      ],
+      "figS1_charge_compensation": [
+        "figS1_charge_compensation.csv"
+      ],
+      "figS2_sulfate_sensitivity": [
+        "figS2_constant_association.csv",
+        "figS2_neutral_pair_profile.csv",
+        "figS2_neutral_pair_constraints.csv",
+        "figS2_species_comparison.csv"
+      ],
+      "figS3_lithium_capacity": [
+        "figS3_lithium_capacity.csv"
+      ]
     },
     "sorption_lines": "straight connections of calculated points; no fitted smoothing",
     "measurement_error_bars": "reported co-ion standard deviations only",
     "residual_range_bars": "min-to-max of five concentration-dependent residuals for each model; not statistical uncertainty",
     "power_error_bars": "95% Wilson intervals for Monte Carlo proportions",
     "screening_curve": "dilute Debye reference, not a measured membrane decay length",
-    "lithium_curves": "conditional reservoir illustration, no lithium validation"
+    "lithium_curves": "independent assumed selective capacity; conditional reservoir illustration, no lithium validation",
+    "supplemental_uncertainty": "FigS2 whiskers vary uptake by reported +/-2 SD with other model inputs fixed; FigS1 exact-fit curves are not confidence contours",
+    "generation": "python code/make_figures.py"
+  },
+  "generator_sha256": {
+    "code/make_figures.py": "45f5d6fa7bec6da0bcdaf30f72550a2bf73a41fe64e5348598757dc067b3793a",
+    "code/figure_data.py": "c08ce01f5870e6ffd436aa77a26d9bf3364c3b9cb71bd66aa6a9e1aecbf22402",
+    "code/figstyle.py": "8d9b96601b533481aaee6d37d4e67dd3abf0b466e79d548a7188627b048d10d6",
+    "config/figure_style.json": "9ffd8842c6785c929d7c08fb0759719e1afbb25ccd7049ce53d18458ff362c02",
+    "config/figure_captions.json": "5d99c0a18dec3c89da47c55f2950f27ebd62fc9d95252cfda284bea262d8db2d"
   }
 }

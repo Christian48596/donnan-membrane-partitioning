@@ -1,0 +1,13 @@
+# El Guendouzi, Benbiyi, Dinane and Azougen, Calphad 28 (2004) 97-103.
+# DOI: 10.1016/j.calphad.2004.05.004; Table 4, y_NaCl=0.5 column.
+# Temperature 298.15 K. I_molal is total ionic strength in mol/kg water.
+# gamma_NaCl and gamma_LiCl are dimensionless mean ionic activity coefficients
+# calculated by the source Pitzer mixture model; they are not single-ion data.
+# Four selected equimolar entries transcribed as printed (three decimal places).
+# The external single-ion ratio is computed in code/operating_conditions.py,
+# rather than stored as an independent input: (gamma_LiCl/gamma_NaCl)^2.
+I_molal,gamma_NaCl,gamma_LiCl,T_K,y_NaCl,source_doi,source_table
+0.3,0.717,0.738,298.15,0.5,10.1016/j.calphad.2004.05.004,4
+1.0,0.684,0.745,298.15,0.5,10.1016/j.calphad.2004.05.004,4
+3.0,0.808,1.033,298.15,0.5,10.1016/j.calphad.2004.05.004,4
+6.0,1.293,2.131,298.15,0.5,10.1016/j.calphad.2004.05.004,4

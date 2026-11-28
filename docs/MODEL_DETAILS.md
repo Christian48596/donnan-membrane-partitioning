@@ -1,253 +1,327 @@
 # Models and numerical conventions
 
-The package calculates equilibrium sorption in negatively charged membranes.
-The experimental inputs cover Nafion 117 and CR-61 in NaCl, MgCl2, Na2SO4
-and MgSO4. Each membrane/salt series contains five external concentrations.
-[Data provenance](../data/README.md) identifies the source tables;
-[References](REFERENCES.md) gives the publication metadata.
+The calculations describe equilibrium uptake in negatively charged membranes.
+The measured comparison contains six membrane/salt series with five external
+concentrations each. [Data provenance](../data/README.md) distinguishes
+observations, source-model predictions and conditional model inputs.
 
-## Concentrations, charge and equilibrium
+## Concentrations and charge
 
-Superscripts `m` and `s` denote membrane water and external solution.
-Concentrations are in mol/L of the corresponding aqueous phase. `C_A` is the
-positive magnitude of the negative fixed charge, in mol of elementary charges
-per litre of sorbed water. The signed charge of species `i` is `z_i` and its
-concentration is `c_i`. Charge balance is
+Superscripts $m$ and $s$ denote sorbed membrane water and external solution.
+Concentrations are mol/L of the corresponding phase. $C_A$ is the positive
+magnitude of negative polymer charge, expressed as mol of elementary charges
+per litre of sorbed water. Mobile species with signed charges $z_i$ satisfy
 
-```text
-sum_i z_i c_i^m = C_A
-```
+$$\sum_i z_i c_i^m=C_A.$$
 
-The fixed-charge input is calculated from the source ion contents. It is
-supplied to the partition calculation, rather than fitted to co-ion uptake;
-its measurement errors are consequently shared with the sorption data.
-Association conserves charge, so a balance using elemental totals gives the
-same fixed charge.
+Baseline values of $C_A$ come from source ion balances. They are not fitted to
+co-ion uptake, but share the underlying ion-content measurements and hydration
+basis with that uptake. Association conserves charge, so total elemental
+inventories give the same balance when all retained species are counted.
 
-Let `gamma_i` denote a concentration-scale activity coefficient,
-`h_i` a standard transfer factor and `psi_D = F(phi_m-phi_s)/(RT)` the
-dimensionless Donnan potential. Species equilibrium gives
+A fixed dry ion-exchange capacity and a fixed hydrated concentration are
+different assumptions. Independent dry IEC and water uptake $w_u$ would give
+$C_A=\mathrm{IEC}\,\rho_w/w_u$ on consistent mass units. The included inputs do
+not contain a complete independent IEC/hydration/counter-ion covariance
+dataset. Common-charge scenarios and assumed covariance calculations therefore
+remain sensitivity tests.
 
-```text
-c_i^m / c_i^s = h_i (gamma_i^s / gamma_i^m) exp(-z_i psi_D)
-```
+## Species equilibrium and standard states
 
-The reported calculations set the transfer factors to unity. This is a
-constitutive assumption: charge neutrality alone does not determine the
-transfer of a neutral species.
+With $\psi_D=F(\phi_m-\phi_s)/(RT)$ and
+$h_i=\exp[-(\mu_i^{m,\circ}-\mu_i^{s,\circ})/(RT)]$,
+
+$$\frac{c_i^m}{c_i^s}=h_i\frac{\gamma_i^s}{\gamma_i^m}
+\exp(-z_i\psi_D).$$
+
+Activities use $a_i=\gamma_i c_i/c^\circ$, with $c^\circ=1$ mol/L and
+phase-specific standard chemical potentials. The baseline uses $h_i=1$;
+transfer sensitivities change it explicitly. Only the product of transfer and
+activity factors is identified by a single partition measurement. Measuring
+uptake alone cannot separate $h_i$ from $\gamma_i^m$.
+
+For a neutral pair, $k_P=h_P\gamma_P^s/\gamma_P^m$. Neutrality removes its
+Donnan factor but does not require $k_P=1$.
 
 ## Fully dissociated binary models
 
-For a counter-ion `g` and co-ion `c`, define positive charge magnitudes
-`Z_g = |z_g|` and `Z_c = |z_c|`. Their numbers per salt formula unit are
-`nu_g` and `nu_c`, with `nu_g Z_g = nu_c Z_c`. The mobile formula-unit
-concentration in the membrane is `C_m` and the external salt concentration is
-`C_s`. Then
+For positive valence magnitudes $Z_g,Z_c$ and formula stoichiometries
+$\nu_g,\nu_c$, with $\nu_g Z_g=\nu_c Z_c$, the membrane formula-salt
+concentration $C_m$ gives
 
-```text
-c_g^m = C_A/Z_g + nu_g C_m
-c_c^m = nu_c C_m
-c_g^s = nu_g C_s
-c_c^s = nu_c C_s
-```
+$$c_g^m=C_A/Z_g+\nu_g C_m,\qquad c_c^m=\nu_c C_m.$$
 
-The ideal membrane model sets both membrane activity coefficients to one.
-Manning/Donnan uses the dimensionless charge-to-salt ratio `Xi = C_A/C_m`
-and Manning parameter `xi`. The latter is 3.1 for Nafion 117 and 1.83 for CR-61.
-For monovalent fixed groups, the activity coefficients are
+The ideal membrane closure sets membrane activity coefficients to one.
+Manning/Donnan instead uses $\Xi=C_A/C_m$ and the Manning parameter $\xi$:
 
-```text
-D_M = Xi + Z_g Z_c xi (nu_g + nu_c)
-gamma_g^m = [(Xi/(Z_g xi) + Z_g nu_g)/(Xi + Z_g nu_g)]
-            exp[-Xi/(2 D_M)]
-gamma_c^m = exp[-Xi/(2 D_M) (Z_c/Z_g)^2]
-```
+$$D_M=\Xi+Z_g Z_c\xi(\nu_g+\nu_c),$$
 
-These expressions assume `Z_g xi > 1`. The salt equilibrium condition is
+$$\gamma_g^m=
+\frac{\Xi/(Z_g\xi)+Z_g\nu_g}{\Xi+Z_g\nu_g}
+\exp\!\left[-\frac{\Xi}{2D_M}\right],\qquad
+\gamma_c^m=\exp\!\left[-\frac{\Xi}{2D_M}
+\left(\frac{Z_c}{Z_g}\right)^2\right].$$
 
-```text
-(gamma_g^m c_g^m)^nu_g (gamma_c^m c_c^m)^nu_c
-    = (gamma_pm^s)^(nu_g+nu_c)
-      nu_g^nu_g nu_c^nu_c C_s^(nu_g+nu_c)
-```
+The reference parameters are $\xi=3.1$ for Nafion 117 and $1.83$ for CR-61.
+These condensed-regime expressions assume $Z_g\xi>1$. The salt-equilibrium
+product is solved self-consistently in `code/hpm/manning.py` using a positive
+logarithmic concentration and Brent's method. Chloride uptake in MgCl₂ equals
+$2C_m$; the fully dissociated co-ion uptake for the other salts equals $C_m$.
 
-Here `gamma_pm^s` is the external mean ionic activity coefficient.
-The implementation in `code/hpm/manning.py` solves this equation for `C_m`
-using a logarithmic variable and Brent's bracketed method. The activity
-coefficients are evaluated self-consistently at that concentration.
-For MgCl2, measured chloride uptake is `2 C_m`. For the other three salts,
-fully dissociated co-ion uptake is `C_m`.
+## External activities
 
-The primary activity formulation is Kamcev et al. (2015), SI Section S3,
-[DOI](https://doi.org/10.1021/acs.macromol.5b01654);
-the membrane partition application is Kamcev et al. (2016),
-[DOI](https://doi.org/10.1039/C5CP06747B).
+Binary Pitzer activities are evaluated at 298.15 K. Both the molality argument
+and its coefficient are converted for the concentration-based equations:
 
-## External activities and solution properties
+$$m=\frac{C_s}{\rho_s-C_sM_s},\qquad
+\gamma_{\pm,c}=\gamma_{\pm,m}(m)
+\frac{\rho_w}{\rho_s-C_sM_s}.$$
 
-The binary calculations use Pitzer activities at 298.15 K. The implementation
-returns molal mean coefficients and converts them for the concentration-based
-partition equations. Let `m` be molality, `rho_s` solution density,
-`rho_w = 0.9970474 kg/L` water density and `M_s` salt molar mass in kg/mol:
+Here $M_s$ is kg/mol, densities are kg/L and
+$\rho_w=0.9970474$ kg/L. The concentration-scale coefficient is normalized to
+one at infinite dilution, with the corresponding standard-state conversion
+absorbed in $\mu^\circ$; the dimensionless activity uses $c^\circ=1$ mol/L.
 
-```text
-m = C_s / (rho_s - C_s M_s)
-gamma_pm,c = gamma_pm,m(m) rho_w / (rho_s - C_s M_s)
-```
-
-Both the Pitzer argument and the activity coefficient are converted.
-The numerical parameters are listed below; `beta2` is used for the 2:2 salt.
-
-| Salt | beta0 | beta1 | C_phi | beta2 |
+| Salt | $\beta_0$ | $\beta_1$ | $C_\phi$ | $\beta_2$ |
 | --- | ---: | ---: | ---: | ---: |
 | NaCl | 0.0765 | 0.2664 | 0.00127 | 0 |
-| MgCl2 | 0.35235 | 1.6815 | 0.00519 | 0 |
-| Na2SO4 | 0.01958 | 1.113 | 0.00497 | 0 |
-| MgSO4 | 0.221 | 3.343 | 0.025 | -37.23 |
+| MgCl₂ | 0.35235 | 1.6815 | 0.00519 | 0 |
+| Na₂SO₄ | 0.01958 | 1.113 | 0.00497 | 0 |
+| MgSO₄ | 0.221 | 3.343 | 0.025 | -37.23 |
 | LiCl | 0.1494 | 0.3074 | 0.00359 | 0 |
-| CaCl2 | 0.3159 | 1.614 | -0.00034 | 0 |
+| CaCl₂ | 0.3159 | 1.614 | -0.00034 | 0 |
 
-The constants are `A_phi = 0.3915` and `b = 1.2`. Range parameters are
-`alpha1 = 2.0` for salts with at least one monovalent ion; MgSO4 uses
-`alpha1 = 1.4` and `alpha2 = 12`. The Pitzer functions operate on molality
-in mol/kg and the corresponding stoichiometric molal ionic strength.
-See `code/hpm/pitzer.py` and `code/hpm/properties.py`.
+The constants are $A_\phi=0.3915$ and $b=1.2$ on the molal scale.
+$\alpha_1=2$ for salts with a monovalent ion; MgSO₄ uses
+$\alpha_1=1.4$, $\alpha_2=12$. See `code/hpm/pitzer.py` and
+`code/hpm/properties.py` for the dimensional conventions.
 
-NaCl and sulfate densities come from Sujanani et al. (2023), SI Table S2.
-MgCl2 density uses a constant apparent molar volume of 19.77 mL/mol,
-anchored to Zezin et al. (2014), SI Table 1S at 298.15 K and 0.1 MPa.
-Its use across concentrations is an explicit property approximation.
-`solution_property(..., strict=True)` rejects approximate density inputs.
-The MgSO4 mean-activity variation of +/-15% is an illustrative input sensitivity.
+NaCl and sulfate densities and paired fractions are interpolated from the
+included source tables. MgCl₂ uses the explicitly approximate constant apparent
+molar volume 19.77 mL/mol. The experimental calculation spans 0.01–1 mol/L
+formula salt. Property interpolation limits and strict-mode validation are
+implemented in `code/hpm/properties.py`; a strict property request does not
+silently approve an approximate density.
 
-## Sulfate association
+Mixed LiCl/NaCl external activity ratios are tabulated separately from the
+published mixture coefficients of El Guendouzi et al. A common chloride
+coefficient cancels, giving
+$\gamma_{\rm Li}/\gamma_{\rm Na}=(\gamma_{\pm,\rm LiCl}/
+\gamma_{\pm,\rm NaCl})^2$ within the same mixture. This does not determine
+membrane free-ion preference without membrane activities and transfer factors.
 
-Two association treatments are evaluated on the four sulfate series:
+## Sulfate association and transfer
 
-1. Species equilibrium for free Mg2+ and SO4(2-) with neutral MgSO4, or
-   free Na+ and SO4(2-) with charged NaSO4(-).
-2. The weighted closures of Sujanani et al. (2023), SI S57/S70, evaluated
-   with equal paired sulfate fractions in solution and membrane.
+Retained species are Mg²⁺, SO₄²⁻ and neutral MgSO₄, or Na⁺, SO₄²⁻ and
+charged NaSO₄⁻. All charged species share one Donnan potential and enter
+charge balance. The observed quantity is analytical total sulfate: free
+sulfate plus sulfate in pairs.
 
-Both use the same external paired fractions and free-species activity model.
-External fractions are conductivity-derived estimates from SI Table S2,
-interpolated linearly in analytical concentration. Their interpretation
-depends on the conductivity analysis's mobility assumptions.
-Free-species activities use the Truesdell-Jones parameters in SI Table S9.
-Parent-salt Pitzer coefficients are used in the fully dissociated calculations.
+The statewise calculation reconstructs an effective association parameter
+from conductivity-derived external paired fractions and Truesdell–Jones
+species activities. It transfers that parameter at each external state while
+enforcing the association cycle
 
-For each external state, the dimensionless association constant is inferred
-from the species activities, each normalised to a 1 mol/L standard concentration:
+$$\frac{K_a^m}{K_a^s}=\frac{h_P}{h_g h_{\rm SO_4}}.$$
 
-```text
-K_a = a_pair / (a_cation a_sulfate)
-```
+This statewise parameter is not an independently measured thermodynamic
+constant. A separate calculation uses one concentration-independent
+association parameter for each salt, calibrated only to the five reservoir
+states by the geometric mean of their effective $K_a$. The resulting
+reference values are approximately 28.691 for Na₂SO₄ and 246.042 for MgSO₄
+on the stated dimensionless activity convention. These are conditional
+activity-model fits, not measured universal constants.
 
-It is carried into the membrane under the unit-transfer assumption.
-The inferred constant varies with the external state; it is a conditional input,
-rather than an independently determined concentration-independent constant.
-`paired_partition(..., K_a=...)` also accepts a consistently defined
-caller-supplied association constant.
+Generalized Manning membrane activities follow Sujanani et al., SI S39/S40.
+The weighted comparator evaluates SI S57/S70 with equal paired fractions
+in both phases. It does not reproduce the source authors' fitted membrane
+paired fractions. Fully dissociated Pitzer, fully dissociated Truesdell–Jones,
+statewise species and constant-$K_a$ calculations are exported separately,
+so changing external activities can be distinguished from resolving species.
 
-For membrane species activities, let `j` index negatively charged co-ion species.
-Define a concentration-valued denominator `D_c` and factor `A_c`:
+Neutral MgSO₄ transfer is varied over $k_P=0.2$–1.2, with illustrative
+paired-fraction multipliers 0.8–1.2 and charged-species activity multipliers
+0.85–1.15. Pair-transfer energies use $\Delta\mu_P^\circ=-RT\ln k_P$
+under unit neutral activity coefficients. The association cycle is preserved
+when transfer factors change. Common and membrane-specific profile fits,
+pointwise bounds and sensitivity scenarios are written to `results/sulfate/`.
+These ranges are not confidence intervals on a calibrated uncertainty model.
 
-```text
-D_c = C_A + xi sum_j |z_j| (Z_g + |z_j|) c_j^m
-A_c = C_A / (2 D_c)
-gamma_g^m = [c_g^m - C_A/Z_g + C_A/(xi Z_g^2)] / c_g^m
-            exp(-A_c)
-gamma_j^m = exp[-A_c (z_j/Z_g)^2]
-```
+## Charge, residuals and compensation
 
-These are the generalised Manning activities of Sujanani et al., SI S39/S40.
-All charged species share one Donnan potential and enter the charge balance.
-Neutral MgSO4 has unit activity coefficients and unit concentration partitioning.
-The magnesium calculation uses a scalar root; the sodium calculation solves
-free sulfate and NaSO4(-) concentrations jointly by bounded nonlinear least squares.
-Logarithmic equilibrium residuals must be below `1e-8`.
-Charge conservation and the association cycle are checked after solution.
+For every observation,
 
-Sulfate observations are analytical totals, so comparisons use the sum of
-free sulfate and paired sulfate. Neutral MgSO4 predominates in the predicted
-magnesium sulfate uptake under these assumptions, and unit partitioning
-overpredicts both experimental series. The weighted comparator represents
-the specified equal-fraction case, rather than the source authors' fitted
-membrane association fractions.
+$$r_i=\ln(c_i^{\rm obs}/c_i^{\rm pred}),\qquad
+\sigma_{\ln,i}\simeq\sigma_{c,i}/c_i^{\rm obs},\qquad
+w_i=1/\sigma_{\ln,i}^2.$$
 
-## Ionic strength and charge transferability
+The summaries distinguish $\sqrt{\sum_i r_i^2/n}$,
+$\sqrt{\sum_i w_i r_i^2/\sum_i w_i}$ and
+$\sqrt{\sum_i(r_i/\sigma_{\ln,i})^2/n}$. The last quantity is a
+standardized residual descriptor, not a reduced chi-square with inferred
+model degrees of freedom. These weights condition on the charge input;
+they do not incorporate its shared measurement errors.
 
-Mobile ionic strength is `I = 0.5 sum_i z_i^2 c_i`; it excludes neutral
-species and immobile polymer groups. For analytical sulfate, full dissociation
-gives an upper reconstruction and charge-conserving association gives a
-lower bound. Condensed counter-ions remain physical ions in this inventory.
+`results/charge/` contains absolute and fold errors, common-per-membrane
+charge scenarios (3.96 and 3.0 mol/L), and holdouts that estimate charge using
+only other salts or concentrations of the same membrane. Held observations
+are excluded from that charge estimator; the remaining charge information
+still comes from sorption, not independent IEC measurements. The flagship
+covariance calculation assumes content/volume errors and reports sensitivity
+quantiles rather than empirical confidence limits.
 
-The Debye curve uses water permittivity 78.3, temperature 298.15 K and
-ion diameter 0.30 nm. It is a dilute screening reference for comparing
-concentration and molecular scales.
+Constitutive scenarios change $\xi$ by ±15%, an individual transfer factor to
+0.8 or 1.2, or accessible-water fraction to 0.8 or 0.9. For accessible fraction
+$v$, the internal calculation uses $C_A/v$ and the predicted concentration is
+returned to the original sorbed-water basis by multiplication by $v$.
+A compensation profile reports the co-ion transfer factor that reproduces
+one uptake value as $\xi$ changes. The sulfate profile deliberately uses the
+fully dissociated diagnostic closure, not an identified sulfate chemistry.
 
-Charge transferability is tested by inverting the ideal binary model at
-each observed uptake. Signed apparent charges are retained, including
-negative values that cannot describe negative polymer charge within that model.
-The NaCl reference condition at 0.01 mol/L calibrates the charge transferred
-to the MgCl2 series. The Manning comparison uses each condition's
-charge-balance input.
+Apparent charge is the signed inversion of the ideal binary model. Negative
+values are retained: they mean that this closure cannot fit the observation
+with a negative polymer charge. The cross-salt illustration transfers the
+NaCl-derived apparent charge at 0.01 mol/L to MgCl₂.
 
-## Identifiability and prospective power
+## Screening and mechanism identifiability
 
-The diagnostic response includes mean-potential, radius-weighted Born,
-potential-variance and optional co-ion Manning-error terms. Chemical identities
-share ion offsets across salts; salinity responses have zero change at the
-reference ionic strength. Numerical ranks are evaluated after column normalisation.
+Mobile ionic strength is $I=\frac12\sum_i z_i^2c_i$; it excludes immobile
+polymer charge and neutral pairs. The dilute Debye reference uses relative
+permittivity 78.3, 298.15 K and illustrative ion diameter 0.30 nm. It is not
+a measured screening length inside the membrane.
 
-Analytical sulfate totals are represented as free-sulfate channels only
-for the favourable structural-rank check. The co-ion panel's variance
-response lies in the specified nuisance span. Counter-ion measurements also
-determine charge; their conditional residuals require joint uncertainty propagation.
+The linear diagnostic includes shared ion offsets, mean-potential,
+radius-weighted Born and potential-variance responses, with a
+co-ion Manning-error nuisance response included in every rank/power analysis. Salinity bases include a single logarithmic
+or square-root term, two logarithmic terms and four free salinity changes.
+The co-ion variance response remains in the specified nuisance span for
+these bases; this is more specific than claiming that all possible models
+are unidentifiable.
 
-Prospective simulations use independent measurements of both charge signs,
-three salts (NaCl, MgCl2 and Na2SO4), optionally adding MgSO4.
-Five external ionic strengths span 0.1 to 6 mol/L. Gaussian logarithmic
-noise has standard deviation 0.10, with 1500 trials and seed 0.
-The variance alternative is `max(0, log10(I/I0))` with `I0 = 1 mol/L`.
-In the uncertain-baseline case, the co-ion activity-error amplitude is half
-the variance amplitude. Power is a nested F-test rejection frequency at 0.05;
-whiskers are 95% Wilson intervals. Undefined tests are recorded as NaN.
-These results depend on the shared-response and independent-noise assumptions.
+The prospective design uses both charge signs in three or four salts at five
+matched ionic strengths from 0.1 to 3 mol/L. Formula concentrations are
+0.1–3 M NaCl, 0.0333–1 M MgCl₂/Na₂SO₄ and 0.025–0.75 M MgSO₄.
+Sulfate totals are treated as species channels only for a favorable structural
+information test; the existing analytical totals do not supply these free-ion
+observations directly.
 
-## Conditional lithium/sodium exchange
+The reference synthetic alternative is
+$\psi_2(I)=\max[0,\log_{10}(I/(1\;\mathrm{mol\,L^{-1}}))]$, with Gaussian
+log-noise standard deviation 0.10. The co-ion baseline error has
+amplitude $0.5\psi_2$. Nested-model tests use numerical rank degrees of
+freedom; undefined tests remain undefined. The four-salt reference power
+with this nuisance response is approximately 0.484 over the feasible window.
+Robustness calculations vary effect size, onset, within-condition error
+correlation, radii and salinity basis. Exported informative singular values
+measure variance directions after nuisance projection and column scaling.
+Power and its Monte Carlo intervals describe the assumed design, not evidence
+that a variance mechanism exists.
 
-The exchange illustrations use ideal condensed mixing, unit free-ion
-preference and unit free-population activity ratio. The monovalent Manning
-condensed fraction is `theta = max(0, 1 - 1/xi)`. Its assumed capacity is
-`theta C_A`. For monovalent co-ion uptake `c_-`, the condensed population
-weight is `w = theta C_A/(C_A+c_-)`.
+## Independent selective capacity and Li/Na exchange
 
-Let `y` be the reservoir lithium fraction, `x` the condensed lithium fraction,
-`K_ex` the exchange constant and `alpha` the membrane/reservoir Li/Na ratio:
+For Li⁺ and Na⁺ the common Donnan factor cancels. Define the chemically
+selective fraction of the charge capacity as $s=C_{\rm sel}/C_A$ and its
+weight among all counter-ions as
 
-```text
-x/(1-x) = K_ex y/(1-y)
-alpha = ((1-y)/y) [w x + (1-w)y] / [w(1-x)+(1-w)(1-y)]
-alpha_infinity = 1 + w/[y(1-w)]
-```
+$$w=\frac{C_{\rm sel}}{C_A+c_-}=\frac{s}{1+c_-/C_A}.$$
 
-Figures use `xi = 3.1`. Reservoir composition and co-ion uptake therefore
-change the asymptote; `2 xi - 1` is the equimolar, negligible-co-ion special case.
-Finite-bath calculations conserve both ion inventories.
-The source dataset contains no lithium, and these curves are model predictions.
+$s$ is an independent model input, not a Manning condensed fraction. The
+reference illustration uses $s=0.6774193548$; its numerical value carries no
+claim that Nafion has this selective population.
 
-## Implementation comparison and verification
+Let $y$ be the reservoir Li fraction, $q$ the free-ion Li/Na concentration
+preference, $\Gamma_f$ the free-population activity-coefficient ratio and
+$K_{\rm ex}$ the selective/free exchange constant. With ideal mixing in the
+selective population,
 
-The NaCl comparison uses published fully dissociated predictions in
-Sujanani SI Tables S13/S14. Additional CR-61 NaCl rows are implementation
-checks outside the primary 30-point dataset. Their charge input is approximately
-3 mol/L, based on the separate membrane characterisation cited in the data.
-The CR-61 0.1 mol/L source entry is 0.092 mol/L; the adopted 0.0092 mol/L
-interpretation is recorded alongside it and is not author-confirmed.
+$$f=\frac{qy}{1-y+qy},\qquad
+x=\frac{K_{\rm ex}\Gamma_f f}{1-f+K_{\rm ex}\Gamma_f f},\qquad
+p=wx+(1-w)f,$$
 
-`tests/test_theory.py` checks independent equilibrium relations, charge and
-element conservation, association cycles, concentration-scale conversions,
-exchange limits, finite inventories, design rank and null-test behaviour.
-`code/verify_outputs.py` checks measurements, numerical reference values,
-figure-data provenance, residual ranges and all 20 figure exports.
+$$\alpha=\frac{1-y}{y}\frac{p}{1-p}.$$
+
+Here $f,x,p$ are Li fractions in the free, selective and total membrane
+counter-ion populations. The conventions give
+$\Gamma_f=\gamma_{\rm Li,f}^m/\gamma_{\rm Na,f}^m$ and
+$q\Gamma_f=(h_{\rm Li}/h_{\rm Na})(\gamma_{\rm Li}^s/\gamma_{\rm Na}^s)$.
+When varying only the free membrane activity ratio, the sensitivity table holds
+$q\Gamma_f$ fixed; independent variation would represent additional changes
+in solution activities or transfer. For $w<1$, the strong-exchange limit is
+
+$$\alpha_\infty=\frac{q+w(1-y)/y}{1-w}.$$
+
+For $q=1$ this reduces to $1+w/[y(1-w)]$. Limits such as 5.2, 22 and 211
+therefore follow from the specified capacity and feed composition; they are
+not measured membrane selectivities or general bounds from condensation.
+If $w=0$, $\alpha=q$ independently of $K_{\rm ex}$.
+
+Sensitivity maps vary $w$, $q$ and $\Gamma_f$, including small selective
+populations. Finite-bath calculations conserve Li and Na inventories in bath
+and membrane and use the final bath composition in the selectivity definition.
+The example starts with 1 mmol Li and 99 mmol Na in a 1 L bath and a
+sodium-preloaded membrane holding 40 mmol Na in 0.01 L of sorbed water.
+Absolute uptake, equilibrium enrichment and the fraction of initial feed Li
+transferred are reported separately. Their prescribed capacity and co-ion
+uptake do not constitute a transport or regeneration model.
+
+## Operating conditions
+
+The operating-condition table varies temperature (278.15, 298.15 and 318.15 K)
+and reservoir Li fraction (0.001, 0.01 and 0.1). It holds an illustrative
+exchange free energy fixed at the value giving $K_{\rm ex}=100$ at 298.15 K
+and uses $w=0.1$, $q=\Gamma_f=1$. The accompanying $\xi\propto1/T$ calculation
+holds permittivity and charge spacing fixed; it does not assign selective
+capacity from $\xi$.
+
+`results/operating_conditions/constructed_brine_composition.csv` records an
+unmeasured illustrative feed containing Li 0.010 M, Na 1.000 M, Mg 0.050 M,
+Ca 0.010 M and Cl 1.130 M at 298.15 K and nominal pH 7. Its analytical charge
+balance closes and its fully dissociated ionic strength is 1.190 M for the
+listed species, with H⁺/OH⁻ omitted, as recorded
+in `results/operating_conditions/summary.json`. This is a constructed
+bookkeeping example; it does not calculate multicomponent membrane uptake.
+
+A multicomponent brine prediction would require temperature-dependent solution
+and membrane activities, transfer energies, hydration, charge regulation and
+competitive occupancy by Mg²⁺/Ca²⁺. None of these conditional binary examples
+predicts flux, dynamic recovery, stability or process cost.
+
+## Benchmark provenance and verification
+
+The NaCl implementation comparison uses Sujanani SI S13/S14. The CR-61 NaCl
+rows are additional checks outside the primary 30 observations, with an
+approximate 3 mol/L charge input. Both the printed 0.092 mol/L value at
+external 0.1 M and the hypothesized 0.0092 interpretation are retained in
+comparison outputs. No source-author correction is claimed.
+
+The workflow checks charge/element conservation, association cycles, positive
+solutions, scale conversion, limiting cases and numerical consistency. Figure
+and table verification checks provenance and required outputs. These checks
+establish implementation consistency under the stated closures, not physical
+validation of unknown transfer factors or lithium affinity.
+
+## Reusable exchange API
+
+`code/hpm/exchange.py` keeps the selective capacity independent from the
+Manning parameter. The main calls are `population_weight(s, fixed_charge_M,
+coion_M)`, `populations(K_ex, y, w, q=1, Gamma_f=1)`,
+`separation_factor(K_ex, y, w, q=1, Gamma_f=1)` and `ceiling(y, w, q=1)`.
+`required_K` and `required_energy` invert a target selectivity; no unique
+finite positive affinity is represented by `None`. `solve_finite_bath` takes
+total Li/Na inventories, both phase volumes, charge, co-ion uptake, independent
+selective fraction and exchange constant. Check the function signatures for
+keyword-only options before calling them.
+
+## Extending the calculations
+
+1. Put reusable equations in `code/hpm/` and keep file writing in analysis entry
+   points. State the concentration basis and activity standard in function
+   documentation.
+2. Preserve the original observations in `data/`. Add separately attributed
+   inputs for a new dataset; never overwrite a measured column with predictions.
+3. Enforce charge, elemental inventories and the association cycle whenever
+   adding species. Test independent limits or conservation relations.
+4. Export numerical results to a named directory under `results/`. Plots should
+   consume these tables and export the values they use to `figures/source_data/`.
+5. Add the analysis to `run_all.sh` before its dependent plots and tables, update
+   captions and provenance, then run the complete workflow.

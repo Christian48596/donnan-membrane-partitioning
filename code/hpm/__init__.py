@@ -12,8 +12,11 @@ from .manning import (
 )
 from .thermodynamics import Species, solve_donnan, mobile_ionic_strength
 from .association import external_association, paired_partition, published_equal_association
-from .exchange import population_weight, separation_factor, ceiling, solve_finite_bath
-from .baseline_error import Measurement, check_identifiability, simulate_power
+from .exchange import (population_weight, populations, separation_factor, ceiling,
+                       required_K, required_energy, solve_finite_bath)
+
+from .design import (build_design, salinity_basis, identifiability_diagnostics,
+                     simulate_power, simulate_smooth_power)
 
 __all__ = [
     "E", "EPS0", "KB", "NA", "T_REF", "kT",
@@ -24,8 +27,10 @@ __all__ = [
     "coion_concentration", "solve_mobile_salt",
     "Species", "solve_donnan", "mobile_ionic_strength",
     "external_association", "paired_partition", "published_equal_association",
-    "population_weight", "separation_factor", "ceiling", "solve_finite_bath",
-    "Measurement", "check_identifiability", "simulate_power",
+    "population_weight", "populations", "separation_factor", "ceiling",
+    "required_K", "required_energy", "solve_finite_bath",
+    "build_design", "salinity_basis", "identifiability_diagnostics",
+    "simulate_power", "simulate_smooth_power",
 ]
 
-__version__ = "0.4.0"
+__version__ = "0.5.0"

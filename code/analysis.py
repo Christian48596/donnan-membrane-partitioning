@@ -1,4 +1,4 @@
-"""Calculate equilibrium sorption, association and identifiability diagnostics.
+"""Calculate equilibrium sorption, association and screening diagnostics.
 
 Sorption measurements determine the charge input. Approximate
 properties and conditional speciation assumptions are reported in the outputs.
@@ -13,7 +13,6 @@ from scipy.optimize import brentq
 from hpm.manning import STOICH, XI_CR61, XI_NAFION117, coion_concentration, solve_mobile_salt
 from hpm.pitzer import SALTS, gamma_pm, molality_from_molarity, molar_activity_product
 from hpm.properties import solution_gamma, solution_property
-from hpm.baseline_error import Measurement, R, check_identifiability, simulate_power
 from hpm.association import paired_partition, published_equal_association, CHARGES
 from hpm.screening import crossover_concentration
 
@@ -90,54 +89,26 @@ def partitioning():
 
 
 def validation():
+    """NaCl implementation comparison; the decimal hypothesis is unconfirmed.
+
+    published_raw preserves the printed source. published_model and ratio
+    refer to the alternative decimal interpretation where explicitly flagged.
+    This benchmark supplies no input to the 30-point sorption calculation.
+    """
     pub=pd.read_csv(DATA/"published_model_output.csv",comment="#")
     rows=[]
-    association_predictions={"Nafion117":[.000200,.00161,.0144,.0867,.464],
-             "CR-61":[.000149,.00122,.0113,.0703,.423]}
-    counts={m:0 for m in association_predictions}
     for r in pub.itertuples():
         ours=solve_mobile_salt("NaCl",r.C_fixed_M,r.c_external_M,
                               solution_gamma("NaCl",r.c_external_M),XI[r.membrane])
-        raw=.092 if r.membrane=="CR-61" and r.c_external_M==.1 else r.C_mobile_manning_published
-        rev=association_predictions[r.membrane][counts[r.membrane]]; counts[r.membrane]+=1
+        raw=r.C_mobile_manning_published
+        hypothesis=r.C_mobile_manning_decimal_hypothesis
+        alternative=hypothesis if np.isfinite(hypothesis) else raw
         rows.append(dict(membrane=r.membrane,c_ext=r.c_external_M,experiment=r.C_mobile_experiment,
-                         published_model=r.C_mobile_manning_published,published_raw=raw,
-                         apparent_table_typo_corrected=raw!=r.C_mobile_manning_published,
-                         published_association_model=rev,our_model=ours,
-                         ratio=ours/r.C_mobile_manning_published,
+                         published_model=alternative,published_raw=raw,
+                         decimal_hypothesis_used=np.isfinite(hypothesis),
+                         our_model=ours,
+                         ratio=ours/alternative,
                          charge_input_status="approximate_3M" if r.membrane=="CR-61" else "charge_balance"))
-    return pd.DataFrame(rows)
-
-
-def _panel(salts,counterions=False):
-    out=[]
-    for salt in salts:
-        s=STOICH[salt]
-        ct="Na+" if s.z_g==1 else "Mg2+"
-        co="SO4-2" if s.z_c==2 else "Cl-"
-        if counterions: out.append(Measurement(salt,ct,s.z_g,R[ct],s.z_g))
-        out.append(Measurement(salt,co,-s.z_c,R[co],s.z_g))
-    return tuple(out)
-
-
-def identifiability(df=None):
-    panels=[("Nafion coions: 3 salts",("NaCl","MgCl2","Na2SO4"),False),
-            ("Nafion coions: + MgSO4",("NaCl","MgCl2","Na2SO4","MgSO4"),False),
-            ("CR-61 coions: 2 sulfates",("Na2SO4","MgSO4"),False),
-            ("Prospective both signs: 3 salts",("NaCl","MgCl2","Na2SO4"),True),
-            ("Prospective both signs: + MgSO4",("NaCl","MgCl2","Na2SO4","MgSO4"),True)]
-    rows=[]
-    for name,salts,prospective in panels:
-        p=_panel(salts,prospective); d=check_identifiability(p)
-        exact=simulate_power(p,include_mu=False,n_trials=1500)
-        uncertain=simulate_power(p,include_mu=True,mu_amplitude=.5,n_trials=1500)
-        rows.append(dict(panel=name,prospective_independent_counterions=prospective,**d,
-                         power_baseline_exact=exact["power"],power_baseline_uncertain=uncertain["power"],
-                         variance_df_exact=exact["df_diff"],variance_df_uncertain=uncertain["df_diff"],
-                         residual_df_uncertain=uncertain["df_residual"],
-                         I_min_external_M=.1,I_max_external_M=6.,sigma_log_residual=.1,
-                         n_I=5,n_trials=1500,seed=0,
-                         note="hypothetical matched external-I grid; not observed-data power"))
     return pd.DataFrame(rows)
 
 
@@ -190,9 +161,9 @@ def activity_basis_check(df):
 def main():
     RES.mkdir(parents=True,exist_ok=True)
     part,val,ii=partitioning(),validation(),interior_ionic_strength()
-    ident,pair=identifiability(),pairing_check()
+    pair=pairing_check()
     tables={"partitioning":part,"validation":val,"interior_ionic_strength":ii,
-            "identifiability":ident,"ion_pairing":pair,"activity_basis":activity_basis_check(part)}
+            "ion_pairing":pair,"activity_basis":activity_basis_check(part)}
     for name,df in tables.items(): df.to_csv(RES/f"{name}.csv",index=False)
     group=part.groupby(["membrane","salt"],sort=False).agg(
         ideal_mean=("r_ideal","mean"),manning_mean=("r_manning","mean"))
@@ -225,12 +196,9 @@ def main():
           "anchored to Zezin 2014 SI Table 1S; other densities use Sujanani 2023 SI S2.",
           "Pitzer parameter values are defined in hpm/pitzer.py; MgSO4 +/-15%",
           "is an illustrative input sensitivity, not a statistically calibrated interval.",
-          "\nIdentifiability: real co-ion measurements and hypothetical independent counter-ions:",
-          ident[["panel","variance_df_uncertain","power_baseline_exact","power_baseline_uncertain"]].to_string(index=False),
-          "NaN denotes an undefined variance test. The source papers report counter-ion contents.",
-          "Residuals conditional on charge derived from those contents require joint uncertainty",
-          "propagation rather than independent-noise assumptions. The simulation assumes matched",
-          "external I grids, common response functions and independent Gaussian residual noise.",
+          "\nProspective design results are calculated separately in results/identifiability/.",
+          "Observed counter-ion contents also determine the charge input; treating their",
+          "conditional residuals as independent requires an explicit covariance model.",
           "\nAssociation uses free-species Truesdell-Jones activities, not parent-salt Pitzer.",
           "Default alpha is conductivity-derived; statewise K_a is not a verified universal constant.",
           "Neutral MgSO4 gamma=1 and unit transfer are assumed. Charged NaSO4- shares one",
@@ -245,6 +213,6 @@ def main():
           "interpretation, not an author-confirmed correction. CR-61 charge input 3 M is approximate."]
     (RES/"summary.txt").write_text("\n".join(text)+"\n")
     print(f"Computed {len(part)} sorption observations. RMS log residual: ideal {scalars['rms_log_ideal']:.4f}; Manning {scalars['rms_log_manning']:.4f}.")
-    print("Saved equilibrium, association, ionic-strength and design results to results/.")
+    print("Saved equilibrium, association and ionic-strength results to results/.")
 
 if __name__=="__main__": main()

@@ -1,10 +1,9 @@
-"""Draw manuscript figures with direct legends and brief grey-region labels."""
+"""Generate all five main and three supplementary figures from canonical results."""
 from pathlib import Path
 import argparse
 import numpy as np
 import pandas as pd
 from matplotlib.lines import Line2D
-from matplotlib.patches import Patch
 from matplotlib.ticker import FixedLocator, NullFormatter
 from figure_data import export_figure_data
 from figstyle import (BLUE, ORANGE, PURPLE, GREEN, INK, INK2, MUTED,
@@ -22,7 +21,7 @@ ORDER = [("Nafion117", "NaCl"), ("Nafion117", "MgCl2"),
          ("Nafion117", "MgSO4"), ("CR-61", "MgSO4")]
 MODELS = [("co_ideal", BLUE, (0, (5, 2.2)), "Ideal"),
           ("co_manning", ORANGE, "-", "Manning-Donnan"),
-          ("paired", PURPLE, (0, (5, 1.6, 1.2, 1.6)), "Species equilibrium"),
+          ("paired", PURPLE, (0, (5, 1.6, 1.2, 1.6)), "Conditional species equilibrium"),
           ("published_closure_equal_alpha", GREEN, (0, (1.2, 1.5)),
            "Sujanani et al. (2023)\n"+r"$\alpha^{\rm m}=\alpha^{\rm s}$")]
 CONCENTRATION = r"(mol L$^{-1}$)"
@@ -48,8 +47,9 @@ def model_handles():
 
 
 def local_legend(ax, handles, *, loc="upper left", ncol=1, **kwargs):
+    kwargs.setdefault("handlelength", 1.9)
     return ax.legend(handles=handles, loc=loc, ncol=ncol, borderaxespad=.3,
-                     labelspacing=.35, handlelength=1.9, **kwargs)
+                     labelspacing=.35, **kwargs)
 
 
 def fig1_screening(source):
@@ -99,7 +99,7 @@ def fig2_sorption(source):
         ax.set(xscale="log", yscale="log", xlim=(.006, 1.6), ylim=(3e-8, 2.5),
                xlabel=r"$C_s^{\rm s}$ "+CONCENTRATION,
                ylabel=(r"Cl$^-$ uptake " if salt in ("NaCl", "MgCl2") else
-                       r"Total $\mathrm{SO}_4^{2-}$ ")+CONCENTRATION)
+                       "Total sulfate (all species)\n")+CONCENTRATION)
         ax.yaxis.set_major_locator(FixedLocator([1e-6, 1e-4, 1e-2, 1]))
         ax.yaxis.set_minor_formatter(NullFormatter())
         style_axes(ax); panel_label(ax, "abcdef"[k])
@@ -129,7 +129,7 @@ def fig3_residuals(source):
     legend_axes(fig, [.16, .445, .825, .055],
                 [Line2D([], [], color=color, marker=marker, linestyle="", label=label)
                  for color, marker, label in [(ORANGE, "o", "Manning-Donnan"),
-                 (PURPLE, "D", "Species equilibrium"),
+                 (PURPLE, "D", "Conditional species\nequilibrium"),
                  (GREEN, "s", "Sujanani et al. (2023)\n"+
                   r"$\alpha^{\rm m}=\alpha^{\rm s}$")]],
                 ncol=3, columnspacing=1.2, handlelength=1)
@@ -154,30 +154,41 @@ def fig3_residuals(source):
     ax.set(ylim=(-.55, 5.6), xlim=(-1.4, 4.4),
            xlabel=r"$\bar r$ (-)", ylabel="Membrane / salt")
     style_axes(ax, grid="x"); panel_label(ax, "c")
+    fig.text(.16, .018,
+             "Whiskers: range across conditions, not uncertainty of the mean.",
+             ha="left", va="bottom", color=INK2)
     save(fig, "fig3_residuals")
 
 
 def fig4_identifiability(source):
-    data = pd.read_csv(source / "fig4_identifiability.csv")
-    fig = journal_figure(90, single_column=True)
-    ax = fig.add_axes([.215, .15, .755, .665])
-    prospective = data[data.prospective_independent_counterions]
-    x, width = np.arange(2), .34
-    for side, basis, color in [(-1, "exact", BLUE), (1, "uncertain", ORANGE)]:
-        values = prospective[f"power_baseline_{basis}"].to_numpy()
-        low = prospective[f"power_{basis}_ci_low"].to_numpy()
-        high = prospective[f"power_{basis}_ci_high"].to_numpy()
-        xpos = x+side*width/2
-        ax.bar(xpos, values, width, color=color)
-        ax.errorbar(xpos, values, yerr=np.vstack([values-low, high-values]), fmt="none",
-                    ecolor=INK2, elinewidth=.8, capsize=2, capthick=.8)
-    ax.set_xticks(x, ["3 salts", "4 salts"])
-    ax.set(ylim=(0, 1.05), yticks=np.linspace(0, 1, 6),
-           xlabel="Salt panel", ylabel="Power (-)")
-    style_axes(ax)
-    legend_axes(fig, [.18, .89, .79, .095],
-                [Patch(facecolor=BLUE, label="Exact baseline"),
-                 Patch(facecolor=ORANGE, label="Uncertain baseline")], ncol=1)
+    basis = pd.read_csv(source / "fig4_identifiability_basis.csv")
+    power = pd.read_csv(source / "fig4_identifiability_power.csv")
+    fig = journal_figure(96)
+    ax = fig.add_axes([.115, .20, .355, .65])
+    names = ["log", "sqrt", "log_quadratic", "free_levels"]
+    for n, color in [(3, BLUE), (4, ORANGE)]:
+        selected = basis[(basis.n_salts == n) & basis.both_signs & np.isclose(basis.rho, 0)]
+        values = selected.set_index("basis").loc[names, "smin_informative"]
+        ax.plot(range(4), values, "o-", color=color, markersize=4,
+                label=f"{n} salts, both signs")
+    ax.set_xticks(range(4), [r"$\log I$", r"$\sqrt{I}$", "Quadratic\n"+r"$\log I$", "Free\nlevels"])
+    ax.set(xlim=(-.15, 3.15), ylim=(0, .14),
+           ylabel="Smallest informative\nsingular value")
+    local_legend(ax, ax.get_legend_handles_labels()[0], loc="upper right")
+    style_axes(ax); panel_label(ax, "a")
+    ax = fig.add_axes([.63, .20, .35, .65])
+    for rho, color in [(-.5, BLUE), (0, ORANGE), (.5, GREEN)]:
+        group = power[np.isclose(power.rho, rho) & np.isclose(power.onset_M, 1) &
+                      np.isclose(power.Imax_M, 3) & (power.amplitude > 0)].sort_values("amplitude")
+        ax.errorbar(group.amplitude, group.power,
+                    yerr=np.array([group.power-group.wilson_low, group.wilson_high-group.power]),
+                    marker="o", color=color, markersize=4, capsize=2, label=rf"$\rho={rho:g}$")
+    ax.set(xlabel="Variance-effect amplitude", ylabel="Conditional detection probability",
+           ylim=(0, 1.02), xlim=(.2, 1.05), xticks=[.25, .5, 1])
+    local_legend(ax, ax.get_legend_handles_labels()[0], loc="upper left")
+    style_axes(ax); panel_label(ax, "b")
+    fig.text(.5, .035, r"$I=0.1$–$3.0$ mol L$^{-1}$; hypothetical measurements of both charge signs.",
+             ha="center", va="bottom", color=INK2)
     save(fig, "fig4_identifiability")
 
 
@@ -235,7 +246,8 @@ def fig5_charge_and_exchange(source):
             ax.axhline(group.alpha_asymptote.iloc[0], color=color, linestyle=(0, (3, 2)), linewidth=.8)
             label = f"$y={value:g}$" if not col else rf"$c_-^{{\rm m}}/C_A^{{\rm m}}={value:g}$"
             handles.append(Line2D([], [], color=color, label=label))
-        handles.append(Line2D([], [], color=INK2, linestyle=(0, (3, 2)), label=r"$\alpha_\infty$"))
+        handles.append(Line2D([], [], color=INK2, linestyle=(0, (3, 2)),
+                              label="Model-conditional\n"+r"$\alpha_\infty$"))
         ax.set(xscale="log", xlim=(.1, 1e5),
                xlabel=r"$K_{\rm ex}$ (-)", ylabel=r"$\alpha_{\rm Li/Na}$ (-)")
         if not col:
@@ -244,8 +256,122 @@ def fig5_charge_and_exchange(source):
             ax.set(ylim=(.25, 5.85), yticks=[1, 2, 3, 4, 5])
         style_axes(ax); panel_label(ax, "cd"[col])
         legend_axes(fig, [.125 if not col else .62, .405, .375, .08],
-                    handles, ncol=2, columnspacing=1, handlelength=1.8)
+                    handles, ncol=2, columnspacing=.7, handlelength=1.5)
+    fig.text(.145, .018,
+             r"Assumed $s=0.6774$, $q=\Gamma_f=1$; no lithium measurements.",
+             ha="left", va="bottom", color=INK2)
     save(fig, "fig5_dle")
+
+
+def figS1_charge_compensation(source):
+    table = pd.read_csv(source / "figS1_charge_compensation.csv")
+    fig = journal_figure(85)
+    for k, (salt, color) in enumerate([("NaCl", BLUE), ("Na2SO4", ORANGE)]):
+        ax = fig.add_axes([.12 + .51*k, .20, .35, .64])
+        group = table[table.salt == salt].sort_values("xi")
+        ax.plot(group.xi, group.h_coion_exactfit, color=color)
+        ax.axvline(3.1, color=MUTED, linestyle=":", linewidth=.8)
+        ax.axhline(1, color=MUTED, linestyle="--", linewidth=.8)
+        ax.set(yscale="log", xlabel=r"$\xi$", ylabel=r"$h_{\rm co}$ for exact uptake")
+        handle = Line2D([], [], color=color,
+                        label=SALT_LABEL[salt]+f", {group.c_ext.iloc[0]:g} M")
+        local_legend(ax, [handle], loc="upper right")
+        style_axes(ax); panel_label(ax, "ab"[k])
+    fig.text(.5, .035, "Exact compensation curves; not confidence contours.",
+             ha="center", va="bottom", color=INK2)
+    save(fig, "figS1_charge_compensation")
+
+
+def figS2_sulfate_sensitivity(source):
+    constants = pd.read_csv(source / "figS2_constant_association.csv")
+    profiles = pd.read_csv(source / "figS2_neutral_pair_profile.csv")
+    constraints = pd.read_csv(source / "figS2_neutral_pair_constraints.csv")
+    species = pd.read_csv(source / "figS2_species_comparison.csv")
+    fig = journal_figure(177)
+    axes = [fig.add_axes([left, bottom, .35, .32])
+            for bottom in [.58, .10] for left in [.12, .63]]
+    ax = axes[0]
+    handles = []
+    for salt, color in [("Na2SO4", BLUE), ("MgSO4", ORANGE)]:
+        group = constants[constants.salt == salt].sort_values("C_external_M")
+        ax.plot(group.C_external_M, group.alpha_input, "o", color=color, markersize=4)
+        ax.plot(group.C_external_M, group.alpha_constant, "-", color=color)
+        handles += [Line2D([], [], color=color, marker="o", linestyle="",
+                           label=SALT_LABEL[salt]+" input"),
+                    Line2D([], [], color=color, label=SALT_LABEL[salt]+r" constant $K_a$")]
+    ax.set(xscale="log", xlabel="External salt "+CONCENTRATION,
+           ylabel="Reservoir paired sulfate\nfraction", ylim=(0, 1.02))
+    local_legend(ax, handles, loc="upper left", handlelength=1.2)
+    ax = axes[1]
+    for membrane, color in [("Nafion117", BLUE), ("CR-61", ORANGE), ("both", INK)]:
+        group = profiles[(profiles.membrane == membrane) & (profiles.variant == "statewise")].sort_values("kP")
+        ax.plot(group.kP, group.RMS_log_residual, color=color,
+                label=MEM_LABEL.get(membrane, "Both membranes"))
+    ax.set(xlabel=r"Neutral-pair partition coefficient $k_P$", ylabel="RMS log residual")
+    local_legend(ax, ax.get_legend_handles_labels()[0], loc="upper right")
+    ax = axes[2]
+    for membrane, color in [("Nafion117", BLUE), ("CR-61", ORANGE)]:
+        group = constraints[constraints.membrane == membrane].sort_values("C_external_M")
+        ax.errorbar(group.C_external_M, group.kP_exact,
+                    yerr=[group.kP_exact-group.kP_2sd_low, group.kP_2sd_high-group.kP_exact],
+                    fmt="o-", color=color, markersize=4, capsize=2,
+                    label=MEM_LABEL[membrane])
+    ax.set(xscale="log", xlabel=r"External MgSO$_4$ "+CONCENTRATION,
+           ylabel=r"Pointwise required $k_P$")
+    local_legend(ax, ax.get_legend_handles_labels()[0], loc="upper right")
+    ax = axes[3]
+    for salt, marker in [("Na2SO4", "o"), ("MgSO4", "s")]:
+        for membrane, color in [("Nafion117", BLUE), ("CR-61", ORANGE)]:
+            group = species[(species.salt == salt) & (species.membrane == membrane)].sort_values("C_external_M")
+            ax.plot(group.C_external_M, group.alpha_m_constant, marker+"-", color=color,
+                    markersize=4, label=MEM_LABEL[membrane]+" / "+SALT_LABEL[salt])
+    ax.set(xscale="log", xlabel="External salt "+CONCENTRATION,
+           ylabel="Membrane paired sulfate\nfraction, constant "+r"$K_a$", ylim=(0, 1.02))
+    local_legend(ax, ax.get_legend_handles_labels()[0], loc="lower left", handlelength=1.3)
+    for ax, letter in zip(axes, "abcd"):
+        style_axes(ax); panel_label(ax, letter)
+    fig.text(.5, .02, "Panel (c) whiskers: reported uptake ±2 SD; other inputs fixed.",
+             ha="center", va="bottom", color=INK2)
+    save(fig, "figS2_sulfate_sensitivity")
+
+
+def figS3_lithium_capacity(source):
+    table = pd.read_csv(source / "figS3_lithium_capacity.csv")
+    fig = journal_figure(93)
+    for k, y in enumerate([.01, .5]):
+        ax = fig.add_axes([.10 + .44*k, .205, .30, .64])
+        group = table[np.isclose(table.y, y)]
+        grid = group.pivot(index="q", columns="w", values="alpha").sort_index().sort_index(axis=1)
+        w, q, alpha = grid.columns.to_numpy(), grid.index.to_numpy(), grid.to_numpy()
+        if not np.isfinite(alpha).all():
+            raise ValueError("The lithium capacity/preference map must be a complete finite grid")
+        mesh = ax.pcolormesh(w, q, np.log10(alpha), shading="auto", cmap="viridis",
+                             vmin=-1, vmax=2, rasterized=True)
+        contour = ax.contour(w, q, alpha, levels=[1, 3, 10, 30], colors="white", linewidths=.6)
+        # Place one horizontal label per contour as far from the map edges as
+        # possible; automatic placements clip labels on the narrow top corner.
+        label_positions = []
+        for segments in contour.allsegs:
+            vertices = np.vstack([segment for segment in segments if len(segment)])
+            xnorm = vertices[:, 0] / .8
+            ynorm = (np.log10(vertices[:, 1]) + 1) / 2
+            margin = np.minimum.reduce([xnorm, 1-xnorm, ynorm, 1-ynorm])
+            label_positions.append(tuple(vertices[np.argmax(margin)]))
+        labels = ax.clabel(contour, manual=label_positions, fontsize=9,
+                           fmt="%g", use_clabeltext=False)
+        for label in labels:
+            label.set_rotation(0)
+        ax.set(yscale="log", xlim=(0, .8), ylim=(.1, 10), xticks=[0, .4, .8],
+               xlabel=r"Selective fraction $w$", ylabel=r"Free-ion preference $q$")
+        ax.text(.04, .93, rf"$y={y:g}$", transform=ax.transAxes, color=INK, va="top")
+        style_axes(ax, grid=None); panel_label(ax, "ab"[k])
+    cax = fig.add_axes([.885, .205, .022, .64])
+    colorbar = fig.colorbar(mesh, cax=cax, ticks=[-1, 0, 1, 2])
+    colorbar.set_label(r"$\log_{10}\alpha_{\rm Li/Na}$", labelpad=5)
+    colorbar.ax.tick_params(length=2, width=.7, pad=3)
+    fig.text(.5, .035, r"Assumed $K_{\rm ex}=100$, $\Gamma_f=1$; no lithium measurements.",
+             ha="center", va="bottom", color=INK2)
+    save(fig, "figS3_lithium_capacity")
 
 
 def main():
@@ -261,8 +387,12 @@ def main():
     fig3_residuals(source)
     fig4_identifiability(source)
     fig5_charge_and_exchange(source)
+    figS1_charge_compensation(source)
+    figS2_sulfate_sensitivity(source)
+    figS3_lithium_capacity(source)
     write_export_manifest()
 
 
 if __name__ == "__main__":
     main()
+

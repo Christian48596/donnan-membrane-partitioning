@@ -47,7 +47,7 @@ def use_paper_style(*, output_dir=None, dpi=None, formats=None):
         "xtick.color": INK2, "ytick.color": INK2, "lines.linewidth": 1.35,
         "mathtext.fontset": "dejavusans", "mathtext.default": "regular",
         "pdf.fonttype": 42, "ps.fonttype": 42, "svg.fonttype": "none",
-        "svg.hashsalt": "donnan-membrane-partitioning-v0.3.3",
+        "svg.hashsalt": "donnan-membrane-partitioning",
         "axes.unicode_minus": True, "savefig.bbox": None, "savefig.pad_inches": 0,
         "path.simplify": False,
     })
@@ -120,7 +120,9 @@ def save(fig, stem):
     for fmt in SETTINGS["formats"]:
         suffix = "tif" if fmt in ("tif", "tiff") else fmt
         path = FIGDIR / f"{stem}.{suffix}"
-        kwargs = {"dpi": SETTINGS["raster_dpi"]} if suffix in ("png", "tif") else {}
+        # Also applies to rasterized heatmap artists embedded in PDF/SVG;
+        # vector text, lines and axes remain vector graphics.
+        kwargs = {"dpi": SETTINGS["raster_dpi"]}
         if suffix == "tif":
             kwargs["pil_kwargs"] = {"compression": "tiff_lzw"}
         elif suffix == "pdf":
@@ -151,6 +153,15 @@ def save(fig, stem):
 
 
 def write_export_manifest():
-    manifest = {"style": SETTINGS, "figures": EXPORTS,
-                "figure_data": json.loads((FIGDIR / "source_data/manifest.json").read_text())}
+    data = json.loads((FIGDIR / "source_data/manifest.json").read_text())
+    captions = {entry["stem"]: entry for entry in
+                json.loads((ROOT / "config/figure_captions.json").read_text())}
+    for figure in EXPORTS:
+        figure["source_data"] = data["figure_tables"][figure["stem"]]
+        figure["caption"] = captions[figure["stem"]]["caption"]
+    manifest = {"style": SETTINGS, "figures": EXPORTS, "figure_data": data,
+                "generator_sha256": {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
+                                      for p in [ROOT / "code/make_figures.py", ROOT / "code/figure_data.py",
+                                                ROOT / "code/figstyle.py", CONFIG,
+                                                ROOT / "config/figure_captions.json"]}}
     (FIGDIR / "manifest.json").write_text(json.dumps(manifest, indent=2)+"\n")
