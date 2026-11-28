@@ -1,18 +1,71 @@
 {
   "measurement_rows_preserved": 30,
   "numerical_regression": "passed",
-  "conservation_and_association_cycles": "passed",
+  "baseline_charge_and_association_cycles": "passed",
+  "prospective_design": {
+    "status": "passed for the specified synthetic design",
+    "coion_only_variance_rank_gain": 0,
+    "central_power": 0.484,
+    "central_trials": 3000,
+    "central_Imax_M": 3.0,
+    "seed": 0
+  },
+  "lithium_equilibrium": {
+    "capacity_weight_and_zero_capacity_limit": "passed",
+    "finite_bath_contacts": 9,
+    "largest_recomputed_element_error_mol": 2.842170943040401e-17,
+    "inventory_includes_initial_membrane_sodium": true,
+    "scope": "conditional equilibrium contacts; no transport or elution validation"
+  },
+  "sulfate_closures": {
+    "constant_association_fit": "reconstructed from reservoir speciation only",
+    "Ka_dimensionless": {
+      "Na2SO4": 28.691348344538437,
+      "MgSO4": 246.04224654768402
+    },
+    "membrane_predictions_checked": 20,
+    "largest_constant_cycle_relative_error": 8.304468224196171e-14,
+    "largest_neutral_transfer_cycle_relative_error": 2.327027459614328e-13,
+    "scope": "thermodynamic consistency of conditional closures, not species validation"
+  },
+  "published_benchmark": {
+    "both_source_interpretations_retained": true,
+    "CR61_0p1M_ratio_to_printed": 0.1071626051714971,
+    "CR61_0p1M_ratio_to_decimal_hypothesis": 1.071626051714971,
+    "source_correction_confirmed": false
+  },
+  "numerical_tables": {
+    "manuscript_tables": 3,
+    "supporting_numerical_sources": 35,
+    "hashes_schemas_and_row_counts": "passed",
+    "table2_display_rows": 11,
+    "table2_unique_observations": 10
+  },
+  "operating_condition_integrity": {
+    "mixed_activity_input_rows_preserved": 4,
+    "single_ion_ratio_from_squared_mean_salt_ratio": "passed",
+    "constructed_feed_charge_residual_M": 2.220446049250313e-16,
+    "constructed_feed_stoichiometric_I_M": 1.19,
+    "temperature_selective_weight": 0.1,
+    "scope": "input and equation integrity; binary examples are separate from the constructed brine"
+  },
+  "source_data_tables": 16,
   "figure_data_hashes": "passed",
-  "figure_exports": 20,
+  "figure_generator_hashes": "passed",
+  "figure_exports": 32,
   "print_widths_mm": {
     "fig1_screening_regimes": 83.0,
     "fig2_coion_sorption": 171.0,
     "fig3_residuals": 171.0,
-    "fig4_identifiability": 83.0,
-    "fig5_dle": 171.0
+    "fig4_identifiability": 171.0,
+    "fig5_dle": 171.0,
+    "figS1_charge_compensation": 171.0,
+    "figS2_sulfate_sensitivity": 171.0,
+    "figS3_lithium_capacity": 171.0
   },
   "minimum_text_pt": 9,
   "font_family": "Nimbus Sans",
   "raster_dpi": 600,
-  "layout_bounds": "passed"
+  "layout_bounds": "passed; automated canvas-bound check, not a substitute for visual review",
+  "scope": "numerical reproducibility and conditional thermodynamic bookkeeping; no independent material or DLE validation"
 }

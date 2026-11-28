@@ -1,0 +1,758 @@
+{
+  "generation": "python code/make_tables.py",
+  "path_basis": "repository_root",
+  "manuscript_tables": [
+    {
+      "path": "results/tables/table1_stoichiometry.csv",
+      "title": "Salt stoichiometry and Manning denominator coefficients",
+      "limitations": "Fully dissociated reference salts; association is treated separately.",
+      "rows": 4,
+      "columns": [
+        "salt",
+        "Zg",
+        "Zc",
+        "nu_g",
+        "nu_c",
+        "DM_minus_Xi_over_xi"
+      ],
+      "sha256": "304f7e432d323aace5a2ecd10a79d6b1b975c0d2ec4ed63a993830626bafaff4",
+      "manuscript_table": 1,
+      "inputs": [
+        "code/hpm/manning.py",
+        "results/partitioning.csv"
+      ]
+    },
+    {
+      "path": "results/tables/table2_nacl_benchmark.csv",
+      "title": "NaCl benchmark with printed and unconfirmed decimal alternatives",
+      "limitations": "Eleven display rows represent ten unique observations; this is an implementation check.",
+      "rows": 11,
+      "columns": [
+        "observation_id",
+        "membrane",
+        "c_external_M",
+        "observed_chloride_M",
+        "published_reference_M",
+        "calculated_chloride_M",
+        "ratio",
+        "relative_difference_pct",
+        "reference_interpretation",
+        "count_as_unique_observation",
+        "decimal_hypothesis_used",
+        "charge_input_status",
+        "measured_data_source",
+        "reference_prediction_source",
+        "limitation"
+      ],
+      "sha256": "66de06468b7d088259bd631d51d6f11a3d50ae0eb275f9e39c1e1d9e4ce3c26e",
+      "manuscript_table": 2,
+      "inputs": [
+        "results/validation.csv"
+      ]
+    },
+    {
+      "path": "results/tables/table3_series_residuals.csv",
+      "title": "Series-mean and overall RMS natural-log uptake residuals",
+      "limitations": "Unweighted descriptive errors conditional on shared charge inputs; association is evaluated only for sulfate.",
+      "rows": 7,
+      "columns": [
+        "membrane",
+        "salt",
+        "statistic",
+        "n_observations",
+        "ideal",
+        "manning_donnan",
+        "conditional_species",
+        "weighted_equal_fraction",
+        "n_association_observations"
+      ],
+      "sha256": "ef13a55114bc914d76691a92b44e2ab8b8950e00271566fb46f3e84d016a93ce",
+      "manuscript_table": 3,
+      "inputs": [
+        "results/partitioning.csv",
+        "results/ion_pairing.csv"
+      ]
+    }
+  ],
+  "supporting_information_sources": [
+    {
+      "path": "results/charge/apparent_charge_sign_sensitivity.csv",
+      "title": "Signs of apparent charge under activity, transfer and uptake perturbations",
+      "limitations": "Prescribed sensitivity ranges; not independent charge measurements or confidence intervals.",
+      "rows": 30,
+      "columns": [
+        "membrane",
+        "salt",
+        "c_ext",
+        "apparent",
+        "apparent_low_co2sd",
+        "apparent_high_co2sd",
+        "apparent_low_joint",
+        "apparent_high_joint",
+        "negative_under_all_co2sd",
+        "negative_under_all_joint"
+      ],
+      "sha256": "6272eeda6b6d86f1bde7c43fa1df90d407a6ea0384ae5e7824cc91d33454d1c0"
+    },
+    {
+      "path": "results/charge/benchmark_both_interpretations.csv",
+      "title": "NaCl implementation comparison under both reference-entry interpretations",
+      "limitations": "The decimal alternative is unconfirmed; the two interpretations are not independent observations.",
+      "rows": 10,
+      "columns": [
+        "membrane",
+        "c_ext",
+        "experiment",
+        "published_model",
+        "published_raw",
+        "decimal_hypothesis_used",
+        "our_model",
+        "ratio",
+        "charge_input_status",
+        "ratio_to_printed",
+        "relative_error_printed_pct",
+        "relative_error_hypothesis_pct"
+      ],
+      "sha256": "ebeea76db63bcbab19053f475a4bafb5068778045fa4665cc76ef7ee1b756bce"
+    },
+    {
+      "path": "results/charge/common_charge_pointwise.csv",
+      "title": "Pointwise sorption predictions with common charge inputs",
+      "limitations": "Common charges are constructed from the same ion-balance inputs; this is not independent IEC validation.",
+      "rows": 80,
+      "columns": [
+        "membrane",
+        "salt",
+        "c_ext",
+        "model",
+        "C_charge",
+        "obs",
+        "sd",
+        "pred",
+        "residual_log",
+        "absolute_error",
+        "signed_error",
+        "fold_error",
+        "observed_over_predicted",
+        "sigma_log_conditional",
+        "standardised_log_residual",
+        "C_charge_used",
+        "scenario"
+      ],
+      "sha256": "f1157a3c333608642759be3087b34908d54c98d70710ddb5d11ea7bb4d7223d1"
+    },
+    {
+      "path": "results/charge/common_charge_summary.csv",
+      "title": "Residual summaries for common charge-input scenarios",
+      "limitations": "Descriptive sensitivity to charge provenance; shared measurement information remains.",
+      "rows": 19,
+      "columns": [
+        "model",
+        "membrane",
+        "salt",
+        "n",
+        "mean_log_residual",
+        "RMS_log",
+        "weighted_RMS_log",
+        "standardised_RMS_log",
+        "mean_absolute_error_M",
+        "geometric_mean_fold_error",
+        "max_fold_error"
+      ],
+      "sha256": "5d4719134576d349f3325c0918f441b2674713478ba50195d7c106eda2b24e45"
+    },
+    {
+      "path": "results/charge/compensation_profile.csv",
+      "title": "Transfer/activity compensation profiles at representative conditions",
+      "limitations": "Exact-fit parameter combinations are conditional on other inputs and are not confidence contours.",
+      "rows": 240,
+      "columns": [
+        "salt",
+        "c_ext",
+        "xi",
+        "h_counterion",
+        "h_coion_exactfit",
+        "pred",
+        "obs"
+      ],
+      "sha256": "1d155dd347574d7b017c930270399f33a6855204885312e60946efc4dcea2607"
+    },
+    {
+      "path": "results/charge/constitutive_pointwise.csv",
+      "title": "Pointwise sensitivity to constitutive and concentration-basis inputs",
+      "limitations": "One-at-a-time prescribed scenarios, not an inferred joint parameter uncertainty.",
+      "rows": 270,
+      "columns": [
+        "membrane",
+        "salt",
+        "c_ext",
+        "model",
+        "C_charge",
+        "obs",
+        "sd",
+        "pred",
+        "residual_log",
+        "absolute_error",
+        "signed_error",
+        "fold_error",
+        "observed_over_predicted",
+        "sigma_log_conditional",
+        "standardised_log_residual",
+        "scenario",
+        "xi_scale",
+        "h_g",
+        "h_c",
+        "accessible_fraction"
+      ],
+      "sha256": "94ad8b070d1a8d6733b8455ddb21132ea721bb7ac34cd49b85a3bc2eafa20d45"
+    },
+    {
+      "path": "results/charge/constitutive_summary.csv",
+      "title": "Residual summaries for constitutive and concentration-basis scenarios",
+      "limitations": "Scenario ranges cannot be interpreted as calibrated confidence bounds.",
+      "rows": 63,
+      "columns": [
+        "scenario",
+        "membrane",
+        "salt",
+        "n",
+        "mean_log_residual",
+        "RMS_log",
+        "weighted_RMS_log",
+        "standardised_RMS_log",
+        "mean_absolute_error_M",
+        "geometric_mean_fold_error",
+        "max_fold_error"
+      ],
+      "sha256": "467283f554dbdad821fbb3d5f600c6ddad3e4b167ce19db7efde059be08956a6"
+    },
+    {
+      "path": "results/charge/error_summary.csv",
+      "title": "Weighted and unweighted prediction-error descriptors",
+      "limitations": "Weights use reported co-ion uncertainty conditional on model inputs; they do not include charge-input covariance.",
+      "rows": 24,
+      "columns": [
+        "membrane",
+        "salt",
+        "model",
+        "n",
+        "mean_log_residual",
+        "RMS_log",
+        "weighted_RMS_log",
+        "standardised_RMS_log",
+        "mean_absolute_error_M",
+        "geometric_mean_fold_error",
+        "max_fold_error"
+      ],
+      "sha256": "208b35f0323d545d6c2c3bf08b0e38b5788b91fdb084d5382a63713a4cde0dbc"
+    },
+    {
+      "path": "results/charge/flagship_deterministic.csv",
+      "title": "Deterministic sensitivity of the dilute-NaCl charge discrepancy",
+      "limitations": "Input perturbations are conditional scenarios; charge balance is not an independent chemical charge measurement.",
+      "rows": 9,
+      "columns": [
+        "scenario",
+        "charge_balance",
+        "apparent",
+        "ratio"
+      ],
+      "sha256": "c1a2ac7ffc2c959fd31dfb2b0d82e428e9624610c2c0c922e3f49e433ad021c6"
+    },
+    {
+      "path": "results/charge/flagship_joint_sensitivity.csv",
+      "title": "Joint uncertainty scenarios for the dilute-NaCl charge discrepancy",
+      "limitations": "Counter-ion and hydration errors and their covariance are assumed scenarios where unavailable.",
+      "rows": 9,
+      "columns": [
+        "content_error_correlation",
+        "quantity",
+        "q025",
+        "median",
+        "q975",
+        "n",
+        "sigma_ln_counterion_content_assumed",
+        "sigma_ln_coion_content_assumed",
+        "sigma_ln_coion_concentration_reported",
+        "sigma_ln_volume_assumed"
+      ],
+      "sha256": "d3bd75a636cb77577df46148e386ab773a3aacd023ed7643367c3aafad39e5ce"
+    },
+    {
+      "path": "results/charge/holdout_predictions.csv",
+      "title": "Pointwise predictions using charges estimated without held conditions",
+      "limitations": "Charge-only holdouts are not a fully independent predictive validation of the constitutive model.",
+      "rows": 160,
+      "columns": [
+        "membrane",
+        "salt",
+        "c_ext",
+        "model",
+        "C_charge",
+        "obs",
+        "sd",
+        "pred",
+        "residual_log",
+        "absolute_error",
+        "signed_error",
+        "fold_error",
+        "observed_over_predicted",
+        "sigma_log_conditional",
+        "standardised_log_residual",
+        "scheme",
+        "training_n",
+        "C_charge_used"
+      ],
+      "sha256": "882a6390715a1a665c25ec75f8fda60d270b2cc4b8ae9da798f3271f3b69aee2"
+    },
+    {
+      "path": "results/charge/holdout_summary.csv",
+      "title": "Held-salt and held-concentration residual summaries",
+      "limitations": "Training charge estimates still originate in the sorption ion inventory.",
+      "rows": 6,
+      "columns": [
+        "scheme",
+        "model",
+        "n",
+        "mean_log_residual",
+        "RMS_log",
+        "weighted_RMS_log",
+        "standardised_RMS_log",
+        "mean_absolute_error_M",
+        "geometric_mean_fold_error",
+        "max_fold_error"
+      ],
+      "sha256": "bcead87879dec2a9b400b70f121a139bc5005e24ad859290b118f922bb7ee906"
+    },
+    {
+      "path": "results/charge/pointwise_errors.csv",
+      "title": "Pointwise absolute, fold and logarithmic sorption errors",
+      "limitations": "Conditional prediction errors; analytical sulfate includes free and paired species.",
+      "rows": 100,
+      "columns": [
+        "membrane",
+        "salt",
+        "c_ext",
+        "model",
+        "C_charge",
+        "obs",
+        "sd",
+        "pred",
+        "residual_log",
+        "absolute_error",
+        "signed_error",
+        "fold_error",
+        "observed_over_predicted",
+        "sigma_log_conditional",
+        "standardised_log_residual"
+      ],
+      "sha256": "f44b28ce9621ce84598dd245590e6dd4bad4fd0c34d4276b26fec32c1da5ca18"
+    },
+    {
+      "path": "results/sulfate/constant_association_parameters.csv",
+      "title": "Reservoir association quotients and the constant-association control",
+      "limitations": "Constants are calibrated to reservoir speciation inputs only and remain activity-model dependent.",
+      "rows": 10,
+      "columns": [
+        "salt",
+        "C_external_M",
+        "alpha_input",
+        "K_eff",
+        "Ka_constant",
+        "alpha_constant",
+        "alpha_residual"
+      ],
+      "sha256": "4663866de38d71abaa7d75119ce4ddcf874dd58e28be650cf1d3a7a45114913d"
+    },
+    {
+      "path": "results/sulfate/species_model_comparison.csv",
+      "title": "Pointwise separation of external-activity and species-partitioning changes",
+      "limitations": "Calculated membrane species fractions are not independently measured or validated speciation.",
+      "rows": 20,
+      "columns": [
+        "membrane",
+        "salt",
+        "C_external_M",
+        "observed_M",
+        "sd_M",
+        "fully_dissociated_Pitzer",
+        "fully_dissociated_TJ",
+        "statewise_species",
+        "constant_K_species",
+        "alpha_m_statewise",
+        "alpha_m_constant",
+        "alpha_s_constant",
+        "cycle_error_constant"
+      ],
+      "sha256": "7cefbaba846ddc86ac1f57517117836878187502a5523f81a49f8542be1916d6"
+    },
+    {
+      "path": "results/sulfate/species_residual_summary.csv",
+      "title": "Sulfate residuals for nested activity and association closures",
+      "limitations": "Lower conditional residuals do not uniquely identify the correct activity or species model.",
+      "rows": 16,
+      "columns": [
+        "membrane",
+        "salt",
+        "model",
+        "n",
+        "mean_log_residual",
+        "RMS_log_residual",
+        "weighted_RMS_log",
+        "RMS_standardized_log",
+        "max_fold_error"
+      ],
+      "sha256": "74d3f0de4fa36fd1612f1ebe814031994afc296be3efa3c76fd86d4434f2e6d9"
+    },
+    {
+      "path": "results/sulfate/neutral_pair_fits.csv",
+      "title": "Common and membrane-specific neutral-pair transfer fits",
+      "limitations": "Descriptive log-error fits; transfer energies assume unit neutral-pair activity coefficients.",
+      "rows": 6,
+      "columns": [
+        "membrane",
+        "variant",
+        "kP",
+        "Delta_mu_kJ_mol",
+        "n",
+        "mean_log_residual",
+        "RMS_log_residual",
+        "weighted_RMS_log",
+        "RMS_standardized_log",
+        "max_fold_error"
+      ],
+      "sha256": "169850467f17a91f1dd70693f2ff5fcb626426686e7c622ecef7c0a3e9cba439"
+    },
+    {
+      "path": "results/sulfate/neutral_pair_point_constraints.csv",
+      "title": "Pointwise neutral-pair partition constraints",
+      "limitations": "Uptake plus/minus reported standard deviations is propagated with other model inputs fixed; not a joint confidence region.",
+      "rows": 10,
+      "columns": [
+        "membrane",
+        "C_external_M",
+        "kP_exact",
+        "kP_upper_no_free",
+        "kP_1sd_low",
+        "kP_1sd_high",
+        "kP_2sd_low",
+        "kP_2sd_high"
+      ],
+      "sha256": "2f6698ef73056a25e4d55a503927611796a6996f758601e399236e1200abe32e"
+    },
+    {
+      "path": "results/sulfate/neutral_pair_profile.csv",
+      "title": "Residual profiles over neutral-pair partition coefficients",
+      "limitations": "Descriptive profiles, not profile likelihoods; the association cycle is retained.",
+      "rows": 606,
+      "columns": [
+        "membrane",
+        "variant",
+        "kP",
+        "Delta_mu_kJ_mol",
+        "n",
+        "mean_log_residual",
+        "RMS_log_residual",
+        "weighted_RMS_log",
+        "RMS_standardized_log",
+        "max_fold_error"
+      ],
+      "sha256": "ead7c3c6fd849f9582c05c6513d2b937b8eea9fef2783dee24e98b0cd4e0d73f"
+    },
+    {
+      "path": "results/sulfate/neutral_pair_sensitivity_pointwise.csv",
+      "title": "Pointwise neutral-pair sensitivity to speciation and free activities",
+      "limitations": "Paired-fraction and activity ranges are prescribed scenarios, not measured errors.",
+      "rows": 540,
+      "columns": [
+        "membrane",
+        "C_external_M",
+        "alpha_factor",
+        "gamma_free_factor",
+        "kP",
+        "predicted_M",
+        "observed_M",
+        "log_residual",
+        "alpha",
+        "cycle_error"
+      ],
+      "sha256": "8427cd7d63a200879377f53c47665b70dc087371cc7bc8ab260a73d496dfc6d4"
+    },
+    {
+      "path": "results/sulfate/neutral_pair_sensitivity_summary.csv",
+      "title": "Residual summaries for neutral-pair sensitivity scenarios",
+      "limitations": "Common perturbations are applied across conditions; fitted parameters are conditional.",
+      "rows": 63,
+      "columns": [
+        "alpha_factor",
+        "gamma_free_factor",
+        "kP",
+        "n",
+        "mean_log_residual",
+        "RMS_log_residual",
+        "weighted_RMS_log",
+        "RMS_standardized_log",
+        "max_fold_error",
+        "fitted"
+      ],
+      "sha256": "3498e02a29367ad0c876dc897bc34010637c70d8d428cd37dba0cb68833b185c"
+    },
+    {
+      "path": "results/sulfate/neutral_pair_independent_scenario_intervals.csv",
+      "title": "Neutral-pair intervals with independently varying condition inputs",
+      "limitations": "Intervals scan stated model-input ranges and uptake plus/minus two SD; they are not probabilistic confidence bounds.",
+      "rows": 10,
+      "columns": [
+        "membrane",
+        "C_external_M",
+        "k_min",
+        "k_max"
+      ],
+      "sha256": "4d0fcbd72fc995601edea62c596e02b0036d47c5cdee169e10c6b8df7d4669ac"
+    },
+    {
+      "path": "results/identifiability/identifiability_basis_grid.csv",
+      "title": "Design ranks and informative singular values across salinity bases",
+      "limitations": "Structural results apply to the stated shared response functions and prospective measurement channels.",
+      "rows": 16,
+      "columns": [
+        "basis",
+        "n_salts",
+        "both_signs",
+        "rho",
+        "n_obs",
+        "rank_null",
+        "rank_alt",
+        "variance_rank_gain",
+        "residual_df",
+        "smin_informative",
+        "smax_informative"
+      ],
+      "sha256": "65c8470e4b8913510a84dd779d78b86ebd4b5d77d60052b4633160762c3d0a0e"
+    },
+    {
+      "path": "results/identifiability/power_robustness.csv",
+      "title": "Prospective power across effect amplitude, onset, covariance and salinity window",
+      "limitations": "Synthetic design probabilities are not evidence that electrostatic variance occurs in the measured membranes.",
+      "rows": 37,
+      "columns": [
+        "scenario",
+        "amplitude",
+        "onset_M",
+        "rho",
+        "Imax_M",
+        "trials",
+        "sigma_log",
+        "smin_informative",
+        "power",
+        "rejections",
+        "wilson_low",
+        "wilson_high",
+        "df_gain",
+        "df_residual",
+        "test_defined"
+      ],
+      "sha256": "0fe1a055246ff1c96cb27bca12515f0d65e64f28695232bcea5e654c93b8df07"
+    },
+    {
+      "path": "results/identifiability/power_basis_robustness.csv",
+      "title": "Prospective power for alternative salinity bases",
+      "limitations": "Effects and covariance are prescribed; the result is conditional on the diagnostic response model.",
+      "rows": 36,
+      "columns": [
+        "basis",
+        "truth_shape",
+        "endpoint_psi2",
+        "rho",
+        "trials",
+        "power",
+        "rejections",
+        "wilson_low",
+        "wilson_high",
+        "df_gain",
+        "df_residual",
+        "test_defined"
+      ],
+      "sha256": "723674887f5bfba90d4fe7fca072f73f9c05fd7b0f884974e989ff929ae0353c"
+    },
+    {
+      "path": "results/identifiability/radius_robustness.csv",
+      "title": "Sensitivity of design conditioning and power to illustrative Born radii",
+      "limitations": "Radius perturbations are scenarios, not measured membrane cavity uncertainties.",
+      "rows": 16,
+      "columns": [
+        "pattern",
+        "Na",
+        "Mg",
+        "Cl",
+        "SO4",
+        "smin_informative",
+        "power"
+      ],
+      "sha256": "f6d1fe9db1a50caaeea15664caae18cfa4e3d507313b831ef441097411ea0a60"
+    },
+    {
+      "path": "results/lithium/reference_curves.csv",
+      "title": "Conditional Li/Na reference exchange curves and asymptotes",
+      "limitations": "The selective capacity is an independent assumption; no lithium data validate these curves.",
+      "rows": 2700,
+      "columns": [
+        "selective_fraction",
+        "w",
+        "y",
+        "coion_to_fixed_charge",
+        "K_ex",
+        "alpha",
+        "alpha_asymptote",
+        "q",
+        "Gamma_f"
+      ],
+      "sha256": "582dcbb826fc8c0bea42695b2d0b1322259574ab2a7bf832f9b38baf4168b91f"
+    },
+    {
+      "path": "results/lithium/li_sensitivity.csv",
+      "title": "Li/Na selectivity over selective weight, free preference and affinity",
+      "limitations": "Reservoir equilibrium illustration; no dynamic flux or finite-feed recovery is inferred.",
+      "rows": 420,
+      "columns": [
+        "y",
+        "w",
+        "q",
+        "Kex",
+        "Gamma_f",
+        "alpha"
+      ],
+      "sha256": "ba162349235e68c9776dc8a28022e64f56361f7f4170802a8d0f0e836de3e0e1"
+    },
+    {
+      "path": "results/lithium/li_Gamma_sensitivity.csv",
+      "title": "Li/Na sensitivity to the free-population activity ratio",
+      "limitations": "Activity and transfer factors remain conditional model inputs rather than measured properties.",
+      "rows": 108,
+      "columns": [
+        "y",
+        "w",
+        "Gamma_f",
+        "q",
+        "q_Gamma",
+        "Kex",
+        "alpha"
+      ],
+      "sha256": "3d0d07799face4402ec4a398efd5dff735438cda59f30587ce53b40bc5a80c4a"
+    },
+    {
+      "path": "results/lithium/capacity_preference_map.csv",
+      "title": "Li/Na selectivity map in independent selective weight and free preference",
+      "limitations": "Hypothetical capacity/preference domain; it is not an attainable-material or process-performance map.",
+      "rows": 51842,
+      "columns": [
+        "y",
+        "w",
+        "q",
+        "Kex",
+        "Gamma_f",
+        "alpha"
+      ],
+      "sha256": "d00f4d37aba177c977c16f32a5147b887a72beea49fbb6be60b696b8ad984d68"
+    },
+    {
+      "path": "results/lithium/finite_bath.csv",
+      "title": "Finite-bath lithium and sodium balances for Na-preloaded membranes",
+      "limitations": "Inventories are conserved under prescribed capacity, co-ion uptake and exchange parameters; this is not a transport or cycling model.",
+      "rows": 9,
+      "columns": [
+        "y_initial",
+        "y_equilibrium",
+        "selective_fraction",
+        "q",
+        "Kex",
+        "Gamma_f",
+        "membrane_water_L",
+        "bath_L",
+        "CA_M",
+        "bath_cation_M",
+        "Li_initial_mmol",
+        "Li_membrane_mmol",
+        "Li_bath_mmol",
+        "Na_membrane_mmol",
+        "Na_bath_mmol",
+        "recovery",
+        "alpha_equilibrium",
+        "Li_uptake_mol_per_L_membrane_water",
+        "Li_balance_error_mol",
+        "Na_balance_error_mol"
+      ],
+      "sha256": "db618676407f3123ebf7c713608211c209233ee2c739cba8709159787e605885"
+    },
+    {
+      "path": "results/lithium/requirements.csv",
+      "title": "Inverse capacity and affinity requirements for target equilibrium selectivity",
+      "limitations": "Targets depend on specified reservoir composition and independent selective capacity; infeasible targets have no finite solution.",
+      "rows": 225,
+      "columns": [
+        "selective_fraction",
+        "w",
+        "y",
+        "coion_to_fixed_charge",
+        "target_alpha",
+        "K_ex",
+        "DeltaG_kJ_mol",
+        "finite_exchange_reachable",
+        "conditional_ceiling",
+        "q",
+        "Gamma_f"
+      ],
+      "sha256": "0cd8a255f332a97d1ee59abf0c7e44ed518e4ea6d7ebbe444e0520d4f7bc2800"
+    },
+    {
+      "path": "results/operating_conditions/constructed_brine_composition.csv",
+      "title": "Constructed charge-balanced multicomponent feed inventory",
+      "limitations": "Unmeasured illustrative composition; charge and ionic-strength bookkeeping only, with no membrane or recovery prediction.",
+      "rows": 5,
+      "columns": [
+        "species",
+        "charge_number",
+        "concentration_M",
+        "charge_contribution_M",
+        "ionic_strength_contribution_M"
+      ],
+      "sha256": "580b8e4de6e9a1990a821a28d089fef9520b6c0fa3c789263fb8168c1322fe0a"
+    },
+    {
+      "path": "results/operating_conditions/conditional_temperature_feed.csv",
+      "title": "Conditional binary temperature and feed-composition sensitivity",
+      "limitations": "Fixed exchange free energy, selective weight and free preference; xi varies at fixed permittivity and charge spacing only.",
+      "rows": 9,
+      "columns": [
+        "T_K",
+        "y",
+        "DeltaG_kJ_mol",
+        "DeltaG_over_RT",
+        "Kex",
+        "xi_fixed_epsilon",
+        "w",
+        "x_selective",
+        "alpha"
+      ],
+      "sha256": "154d29f1b7d3b936b8dfa67a053324daab7d88f8d47cfd206b36a75262eeded9"
+    },
+    {
+      "path": "results/operating_conditions/mixed_alkali_activity_ratios.csv",
+      "title": "Reservoir Li/Na activity ratios from published equimolar mixture coefficients",
+      "limitations": "Equimolar LiCl/NaCl at 298.15 K, molal ionic strength; the external ratio alone does not determine membrane preference q.",
+      "rows": 4,
+      "columns": [
+        "I_molal",
+        "gamma_NaCl",
+        "gamma_LiCl",
+        "gamma_Li_over_Na",
+        "T_K",
+        "y_NaCl",
+        "source_doi",
+        "source_table"
+      ],
+      "sha256": "d2781e87368bfd2b9cbf589ab7fa34954b5c80b0e3eab926956254cb8530f774"
+    }
+  ],
+  "note": "SI entries link existing numerical outputs; statistical uncertainty is not implied by scenario ranges."
+}

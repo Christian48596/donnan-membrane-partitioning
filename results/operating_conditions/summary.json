@@ -1,0 +1,20 @@
+{
+  "constructed_brine": {
+    "status": "constructed_unmeasured_illustration",
+    "temperature_K": 298.15,
+    "nominal_pH": 7.0,
+    "charge_balance_residual_M": 2.220446049250313e-16,
+    "stoichiometric_ionic_strength_M": 1.19,
+    "concentration_basis": "mol per litre of external solution",
+    "ionic_strength_basis": "fully dissociated listed analytical salt species; H+/OH- omitted",
+    "interpretation": "Feed-composition bookkeeping only; no multicomponent membrane prediction or DLE recovery is calculated",
+    "required_extensions": [
+      "mixed-electrolyte activities and speciation",
+      "competitive membrane and site balances",
+      "hydration and charge-state changes",
+      "temperature- and pH-dependent constitutive data"
+    ]
+  },
+  "binary_temperature_feed": "Separate conditional binary calculation, not the constructed multicomponent feed",
+  "mixed_alkali_activities": "Published equimolar LiCl/NaCl at 298.15 K; not the constructed brine"
+}

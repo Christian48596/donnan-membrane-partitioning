@@ -1,0 +1,26 @@
+{
+  "Ka_constant": {
+    "Na2SO4": 28.691348344538437,
+    "MgSO4": 246.04224654768402
+  },
+  "constant_K_fit_definition": "geometric mean of five statewise Ka; OLS log mass-action residual, reservoir inputs only",
+  "gamma_scenario": "common multiplicative external free-ion coefficient, neutral pair gamma=1",
+  "scenario_not_confidence_interval": true,
+  "max_constant_cycle_error": 8.304468224196171e-14,
+  "kP_nominal_2sd_intersection": [
+    0.844530424103914,
+    0.5388197392132937
+  ],
+  "kP_fit_scenario_range": [
+    0.5771348195046063,
+    0.8516948662742092
+  ],
+  "nominal_kP_exact_range": [
+    0.5001569485156193,
+    0.9373627135959113
+  ],
+  "independent_scenario_intersection": [
+    0.7043026466952169,
+    0.6448218156776645
+  ]
+}

@@ -1,0 +1,6 @@
+species,charge_number,concentration_M,charge_contribution_M,ionic_strength_contribution_M
+Li+,1,0.01,0.01,0.005
+Na+,1,1.0,1.0,0.5
+Mg2+,2,0.05,0.1,0.1
+Ca2+,2,0.01,0.02,0.02
+Cl-,-1,1.13,-1.13,0.565

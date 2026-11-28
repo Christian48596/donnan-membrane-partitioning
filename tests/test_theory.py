@@ -12,9 +12,6 @@ from hpm.properties import solution_gamma, solution_property
 from hpm.thermodynamics import Species, solve_donnan, mobile_ionic_strength, association_constant
 from hpm.association import (external_species, external_association, paired_partition,
                              manning_species, CHARGES)
-from hpm.exchange import (population_weight, separation_factor, ceiling, required_K,
-                          required_energy, solve_finite_bath, condensed_fraction)
-from hpm.baseline_error import Measurement, check_identifiability, simulate_power, design_matrix, _rank
 from hpm.moments import moment1, moment2, exact_ln_K
 from hpm.screening import debye_length, crossover_concentration
 import analysis
@@ -156,60 +153,7 @@ class SulfateSpecies(unittest.TestCase):
         self.assertLess(abs(p['cycle_error']),1e-9)
 
 
-class LithiumExchange(unittest.TestCase):
-    def test_unselective_and_free_preference_limits(self):
-        for xi in (.8,1.83,3.1):
-            for y in (.01,.1,.5,.9):
-                self.assertAlmostEqual(separation_factor(1.,xi,y=y),1.,12)
-                self.assertAlmostEqual(separation_factor(1.,xi,y=y,q=2.),2.,11)
-
-    def test_feed_and_salt_dependent_asymptote(self):
-        for y in (.01,.1,.5):
-            for co in (0.,.5,2.):
-                w=population_weight(3.1,1.,co)
-                expected=1+w/(y*(1-w))
-                self.assertAlmostEqual(ceiling(3.1,y=y,coion_M=co),expected,10)
-                self.assertLess(abs(separation_factor(1e14,3.1,y=y,coion_M=co)/expected-1),1e-10)
-        self.assertAlmostEqual(ceiling(3.1),5.2)
-        self.assertAlmostEqual(ceiling(1.83),2.66)
-        self.assertLess(ceiling(3.1,coion_M=.5),ceiling(3.1))
-
-    def test_exchange_inversion_and_energy(self):
-        for y in (.01,.1,.5):
-            for target in (1.5,2.,3.,5.):
-                K=required_K(target,3.1,y=y)
-                self.assertAlmostEqual(separation_factor(K,3.1,y=y),target,10)
-        for a,dg in ((2.,-2.671),(3.,-4.692),(5.,-11.969)):
-            self.assertAlmostEqual(required_energy(a,3.1),dg,3)
-        self.assertIsNone(required_K(10.,3.1))
-
-    def test_finite_bath_element_conservation_and_lithium_inventory(self):
-        r=solve_finite_bath(.02,1.38,1.,.1,4.,0.,3.1,1e8)
-        self.assertAlmostEqual(r['Li_bath_mol']+r['Li_membrane_mol'],.02,11)
-        self.assertAlmostEqual(r['Na_bath_mol']+r['Na_membrane_mol'],1.38,11)
-        self.assertLess(r['x'],.02/(condensed_fraction(3.1)*4.*.1)+1e-10)
-        self.assertLess(r['y_final'],.02)
-
-
-class IdentifiabilityAndMoments(unittest.TestCase):
-    def test_fixed_counterion_valence_variance_is_confoundable(self):
-        p=(Measurement('NaCl','Cl-',-1,.181,1),Measurement('Na2SO4','SO4-2',-2,.230,1),
-           Measurement('LiCl','anionB',-1,.25,1))
-        self.assertEqual(check_identifiability(p)['variance_added_rank'],0)
-        self.assertTrue(np.isnan(simulate_power(p)['power']))
-
-    def test_available_coions_do_not_gain_an_independent_variance_direction(self):
-        for salts in (('NaCl','MgCl2','Na2SO4'),('NaCl','MgCl2','Na2SO4','MgSO4')):
-            p=analysis._panel(salts)
-            self.assertEqual(check_identifiability(p)['variance_added_rank'],0)
-            self.assertEqual(_rank(design_matrix(p,5,False,False)),_rank(design_matrix(p,5,True,False)))
-
-    def test_prospective_full_panel_and_false_positive_rate(self):
-        p=analysis._panel(('NaCl','MgCl2','Na2SO4','MgSO4'),True)
-        self.assertEqual(check_identifiability(p)['variance_added_rank'],4)
-        null=simulate_power(p,amplitude=0.,mu_amplitude=.5,n_trials=3000,seed=24)
-        self.assertGreater(null['power'],.03);self.assertLess(null['power'],.07)
-
+class PotentialMoments(unittest.TestCase):
     def test_closed_moments_and_exact_partition_match_independent_quadrature(self):
         for z in (-2,1,2):
             for k0 in (0.,2*np.pi/.65e-9):

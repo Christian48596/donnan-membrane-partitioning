@@ -1,0 +1,43 @@
+{
+  "interpretation": "Synthetic design diagnostics; not evidence of a variance mechanism",
+  "ionic_strength_grid_M": [
+    0.1,
+    0.2340347319320716,
+    0.5477225575051661,
+    1.2818610191887019,
+    3.0
+  ],
+  "salt_order": [
+    "NaCl",
+    "MgCl2",
+    "Na2SO4",
+    "MgSO4"
+  ],
+  "maximum_formula_concentrations_M": [
+    3.0,
+    1.0,
+    1.0,
+    0.75
+  ],
+  "trials": 3000,
+  "random_seed": 0,
+  "sigma_log": 0.1,
+  "covariance": "paired counter-ion/co-ion log errors at the same salt and strength; otherwise independent",
+  "primary_power": 0.484,
+  "primary_power_wilson95": [
+    0.46614910979150503,
+    0.5018918133677053
+  ],
+  "coion_rank_gains": [
+    0
+  ],
+  "radius_smin_range": [
+    0.053852805171380136,
+    0.09973748092696927
+  ],
+  "radius_power_range": [
+    0.245,
+    0.6873333333333334
+  ],
+  "extended_window_status": "6 M is a mathematical comparison, not the principal experimental design"
+}

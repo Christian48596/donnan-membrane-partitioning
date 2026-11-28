@@ -1,0 +1,37 @@
+{
+  "status": "Conditional equilibrium calculations; no lithium validation",
+  "selective_capacity_definition": "s=C_sel/C_A, independently specified; w=s/(1+c_coion/C_A)",
+  "reference_selective_fraction": 0.6774193548387097,
+  "reference_limits": {
+    "0.5": 5.200000000000001,
+    "0.1": 22.000000000000004,
+    "0.01": 211.00000000000006
+  },
+  "finite_bath_example": {
+    "y_initial": 0.01,
+    "y_equilibrium": 0.0021463880925705783,
+    "selective_fraction": 0.1,
+    "q": 1.0,
+    "Kex": 100.0,
+    "Gamma_f": 1.0,
+    "membrane_water_L": 0.01,
+    "bath_L": 1.0,
+    "CA_M": 4.0,
+    "bath_cation_M": 0.1,
+    "Li_initial_mmol": 1.0,
+    "Li_membrane_mmol": 0.785361190742942,
+    "Li_bath_mmol": 0.21463880925705783,
+    "Na_membrane_mmol": 39.21463880925706,
+    "Na_bath_mmol": 99.78536119074293,
+    "recovery": 0.785361190742942,
+    "alpha_equilibrium": 9.310645696969628,
+    "Li_uptake_mol_per_L_membrane_water": 0.0785361190742942,
+    "Li_balance_error_mol": -2.168404344971009e-19,
+    "Na_balance_error_mol": 0.0
+  },
+  "finite_bath_inventory": "1 mmol Li + 99 mmol Na in bath, plus 40 mmol preloaded membrane Na",
+  "recovery_definition": "fraction of initial bath lithium loaded into membrane; excludes elution",
+  "largest_element_balance_error_mol": 1.7997756063259374e-17,
+  "map_domain": "all w/q values assumed; no measured lithium operating domain",
+  "Gamma_sensitivity": "q*Gamma_f=1 held fixed when only free membrane activity ratio changes"
+}

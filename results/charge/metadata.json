@@ -1,0 +1,14 @@
+{
+  "fixed_scenarios_M": {
+    "Nafion117": 3.96,
+    "CR-61": 3.0
+  },
+  "seed": 20261127,
+  "MC_n": 200000,
+  "negative_baseline": 10,
+  "negative_co2sd": 10,
+  "negative_co2sd_gamma15": 9,
+  "weights": "s_i=reported coion SD/observed coion; w_i=1/s_i^2; conditional descriptive weights only",
+  "holdout": "training average CA for same membrane, excluding held salt or held concentration across all salts; no held inventory input",
+  "MC_status": "assumed content/volume dispersions; sensitivity quantiles, not confidence intervals"
+}
