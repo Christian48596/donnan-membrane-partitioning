@@ -255,6 +255,25 @@ therefore follow from the specified capacity and feed composition; they are
 not measured membrane selectivities or general bounds from condensation.
 If $w=0$, $\alpha=q$ independently of $K_{\rm ex}$.
 
+For the selective population alone, the same equations give
+
+$$\alpha_{\rm sel}=\frac{1-y}{y}\frac{x}{1-x}
+=K_{\rm ex}\Gamma_f q.$$
+
+This is also the total-population result for $w=1$. Figure 5 includes it
+as a reference to show how adding the free population changes selectivity.
+It retains the specified exchange and activity assumptions; it is not a
+model with all thermodynamic constraints removed.
+
+The standard exchange free energy is $\Delta G_{\rm ex}^{\circ}=-RT\ln
+K_{\rm ex}$ for Li in the free population exchanging with Na in the selective
+population. It compares both ions in both environments. Hydration,
+dehydration and interactions with the membrane enter through their relative
+standard-state contributions to exchange and transfer. An isolated Li binding
+energy cannot be substituted for this relative exchange free energy. A
+favourable affinity must also act over enough selective capacity to produce
+the desired total-population enrichment.
+
 Sensitivity maps vary $w$, $q$ and $\Gamma_f$, including small selective
 populations. Finite-bath calculations conserve Li and Na inventories in bath
 and membrane and use the final bath composition in the selectivity definition.
@@ -263,6 +282,61 @@ sodium-preloaded membrane holding 40 mmol Na in 0.01 L of sorbed water.
 Absolute uptake, equilibrium enrichment and the fraction of initial feed Li
 transferred are reported separately. Their prescribed capacity and co-ion
 uptake do not constitute a transport or regeneration model.
+
+### Constructed binary design example
+
+`results/lithium/design_example.csv` specifies elemental Li at 100 mg/L and
+Na at 50,000 mg/L, using molar masses 6.94 and 22.98976928 g/mol. These are
+element masses per solution volume, not salt masses or mass-fraction ppm.
+The corresponding concentrations are 0.01440922 and 2.17488046 mol/L, giving
+$y=0.00658168812$. At 298.15 K the scenario independently prescribes $s=0.1$
+and $q=\Gamma_f=1$. It does not infer these quantities from the constructed
+feed, Nafion measurements or Manning condensation.
+
+With $c_-/C_A=0$, $w=0.1$ and the conditional strong-exchange ceiling is
+17.881856. The inverse equilibrium calculation gives:
+
+| Target $\alpha$ | Required $K_{\rm ex}$ | $\Delta G_{\rm ex}^{\circ}$, kJ/mol | Outcome |
+| ---: | ---: | ---: | --- |
+| 5 | 53.42 | −9.86 | Finite exchange constant |
+| 10 | 193.77 | −13.06 | Finite exchange constant |
+| 20 | — | — | Above the capacity ceiling |
+
+At unchanged $s$ and reservoir composition, increasing $c_-/C_A$ to 0.5
+dilutes the selective population among the counter-ions: $w=0.0666667$.
+The ceiling falls to 11.852622, and reaching $\alpha=10$ requires
+$K_{\rm ex}=791.83$, or $\Delta G_{\rm ex}^{\circ}=-16.55$ kJ/mol.
+At $c_-/C_A=1$, $w=0.05$ and the ceiling is 8.996669, making that target
+unreachable. This population dilution is an assumed co-ion-uptake change;
+it is not a calculation of how adding water changes a real brine or membrane.
+
+The output contains all combinations of $c_-/C_A=0,0.5,1$ and targets
+$\alpha=2,5,10,20$. Targets beyond the ceiling have `NaN` affinity/energy
+and `status = capacity_limit`. `results/tables/table4_lithium_design.csv`
+selects the four rows with $c_-/C_A=0$. This prescribed-reservoir example
+illustrates a capacity–affinity trade-off, not measured separation performance
+or a natural-brine fit. Nonideal activities, specific transfer and competing
+ions would require additional inputs.
+
+### Equilibrium enrichment and membrane stages
+
+The reported $\alpha$ compares equilibrium Li/Na ratios in membrane and
+reservoir. Permeability additionally depends on mobility. For the dense
+polymer system studied by [Warnock et al. (2021)](https://doi.org/10.1073/pnas.2022197118),
+the solution–diffusion relation is $P_s=K_sD_s$: favourable sorption of one
+salt does not ensure its preferential permeation. Their mixed-salt results
+also show that similar solubility selectivity need not preserve the
+single-salt permeability selectivity.
+
+[Ai et al. (2026)](https://doi.org/10.1038/s41467-026-71579-6) demonstrate a
+multistage simulated-brine experiment using commercial nanofiltration followed
+by three niobate-membrane stages for Na removal and three composite-membrane
+stages for K removal. This provides qualitative context for combining
+complementary membrane functions. It does not establish cascade performance
+for Nafion, CR-61 or this equilibrium model. Predicting stage enrichment,
+recovery or stage count would require mixed-ion transport, operating
+conditions and stagewise mass balances; $\alpha$ is not a measured stage
+separation factor.
 
 ## Operating conditions
 

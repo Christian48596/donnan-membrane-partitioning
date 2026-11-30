@@ -55,6 +55,14 @@ transfers a NaCl-calibrated ideal charge to MgCl₂. Panels (c,d) specify an
 independent selective fraction `s = 0.6774193548`, with `q = Gamma_f = 1`.
 The selective weight is `w = s/(1 + c_coion/C_A)`. Dashed asymptotes are
 conditional reservoir limits of that model, not measured Li/Na performance.
+The selective-population reference is `alpha_sel = K_ex * Gamma_f * q`,
+which equals the total-population result when `w = 1`; it retains the
+exchange/activity assumptions. The shared grey dotted reference is exported
+as `alpha_selective` in `fig5_exchange_curves.csv`. Its comparison with the finite-weight curves
+shows dilution by the free population. The separate tabulated binary design
+example uses `s = 0.1`; its prescribed feed and capacity are not inferred
+from these reference curves. None of these equilibrium curves specifies a
+permeation or cascade-stage selectivity.
 
 **Figure S1.** Each curve gives the co-ion transfer factor that exactly matches
 one uptake value as the Manning parameter varies. The sulfate curve is a

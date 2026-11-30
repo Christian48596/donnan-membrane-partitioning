@@ -67,6 +67,25 @@ comparisons.
 
 ## Equilibrium selectivity, feasible conditions and resource recovery
 
+- S. J. Warnock, R. Sujanani, E. S. Zofchak, S. Zhao, T. J. Dilenschneider,
+  K. G. Hanson, S. Mukherjee, V. Ganesan, B. D. Freeman, M. M. Abu-Omar and
+  C. M. Bates (2021), *Engineering Li/Na selectivity in 12-Crown-4–functionalized
+  polymer membranes*, **Proceedings of the National Academy of Sciences
+  118**(37), e2022197118. [DOI](https://doi.org/10.1073/pnas.2022197118).
+  Experimental distinction between equilibrium salt solubility and dynamic
+  permeability in dense polymers. Sorption and mobility can favour different
+  ions, and mixed-feed permeability selectivity need not follow single-salt
+  selectivity. This is not a cascade experiment.
+- X. Ai, L. Zhu, F. Cui, W. He, X. Dong, Y. Yang, M. Wu, Y. Peng,
+  F. Wang, Z. Jiang and K.-G. Zhou (2026), *Friction-differentiated separation
+  of alkali ions through two-dimensional nanochannels based on niobate
+  perovskite*, **Nature Communications 17**, 3415.
+  [DOI](https://doi.org/10.1038/s41467-026-71579-6).
+  A simulated-brine experiment combines commercial nanofiltration with three
+  niobate-membrane stages for Na removal and three composite-membrane stages
+  for K removal. It supports the qualitative use of complementary membrane
+  stages, not cascade-performance predictions for the present materials or
+  equilibrium calculations.
 - S. T. Iyer, D. Nandan and R. M. Iyer (1992), *Thermodynamic equilibrium
   constants of alkali metal ion–hydrogen ion exchanges and related swelling
   free energies in perfluorosulphonate ionomer membrane (Nafion-117) in aqueous
