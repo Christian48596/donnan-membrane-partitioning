@@ -230,12 +230,13 @@
         "alpha",
         "alpha_asymptote",
         "q",
-        "Gamma_f"
+        "Gamma_f",
+        "alpha_selective"
       ],
       "inputs": [
         "results/lithium/reference_curves.csv"
       ],
-      "sha256": "ebcd7576a5f6b1d6d6354f5fac0dd89141eca74415f8ba63bd1a310200bf8d33"
+      "sha256": "fff608c998694c91baa252b866fa4bc01381d26a220265cca40bfb693f5d44e4"
     },
     {
       "file": "figS1_charge_compensation.csv",
@@ -361,7 +362,7 @@
     "results/interior_ionic_strength.csv": "6653e10448816abf72f6f4b75728a401cef84b466eb1a60733d6349df2f635c8",
     "results/ion_pairing.csv": "04951dfd4d06172ff4cd46de0b41b7301e5cd4a389447c50dd4893d08fd926fe",
     "results/lithium/capacity_preference_map.csv": "d00f4d37aba177c977c16f32a5147b887a72beea49fbb6be60b696b8ad984d68",
-    "results/lithium/reference_curves.csv": "582dcbb826fc8c0bea42695b2d0b1322259574ab2a7bf832f9b38baf4168b91f",
+    "results/lithium/reference_curves.csv": "433a1c3e75b4f165982077cd5b69f676f86d828df3b188633ede474c91fe29fe",
     "results/partitioning.csv": "bd0d5c575ea7aac252aa98e1c0663b16ca9929f861bc63c90c43714f2e7a962a",
     "results/sulfate/constant_association_parameters.csv": "4663866de38d71abaa7d75119ce4ddcf874dd58e28be650cf1d3a7a45114913d",
     "results/sulfate/neutral_pair_point_constraints.csv": "2f6698ef73056a25e4d55a503927611796a6996f758601e399236e1200abe32e",
@@ -408,6 +409,7 @@
   "power_error_bars": "95% Wilson intervals for Monte Carlo proportions",
   "screening_curve": "dilute Debye reference, not a measured membrane decay length",
   "lithium_curves": "independent assumed selective capacity; conditional reservoir illustration, no lithium validation",
+  "lithium_selective_reference": "alpha_selective=K_ex*q*Gamma_f; selective-population ratio and limiting total selectivity at w=1, finite-capacity membrane curves shown separately; clipped at the existing plotted limits",
   "supplemental_uncertainty": "FigS2 whiskers vary uptake by reported +/-2 SD with other model inputs fixed; FigS1 exact-fit curves are not confidence contours",
   "generation": "python code/make_figures.py"
 }
