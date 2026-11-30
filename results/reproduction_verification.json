@@ -12,6 +12,10 @@
   },
   "lithium_equilibrium": {
     "capacity_weight_and_zero_capacity_limit": "passed",
+    "selective_population_reference": "alpha_selective=K_ex*q*Gamma_f checked",
+    "constructed_reservoir_targets": 12,
+    "constructed_reservoir_finite_targets": 8,
+    "constructed_reservoir_mass_conversion_and_inverse": "passed",
     "finite_bath_contacts": 9,
     "largest_recomputed_element_error_mol": 2.842170943040401e-17,
     "inventory_includes_initial_membrane_sodium": true,
@@ -35,11 +39,12 @@
     "source_correction_confirmed": false
   },
   "numerical_tables": {
-    "manuscript_tables": 3,
-    "supporting_numerical_sources": 35,
+    "manuscript_tables": 4,
+    "supporting_numerical_sources": 36,
     "hashes_schemas_and_row_counts": "passed",
     "table2_display_rows": 11,
-    "table2_unique_observations": 10
+    "table2_unique_observations": 10,
+    "table4_constructed_targets": 4
   },
   "operating_condition_integrity": {
     "mixed_activity_input_rows_preserved": 4,
