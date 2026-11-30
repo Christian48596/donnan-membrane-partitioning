@@ -112,6 +112,9 @@ def check_lithium():
         curves.selective_fraction / (1 + curves.coion_to_fixed_charge), atol=1e-14)
     f = curves.q * curves.y / (1 - curves.y + curves.q * curves.y)
     affinity = curves.K_ex * curves.Gamma_f * curves.q
+    require('alpha_selective' in curves.columns,
+            'Missing selective-population reference in lithium curves')
+    np.testing.assert_allclose(curves.alpha_selective, affinity, rtol=1e-13)
     x = affinity * curves.y / (1 - curves.y + affinity * curves.y)
     total = (1-curves.w)*f + curves.w*x
     np.testing.assert_allclose(curves.alpha,
@@ -141,7 +144,54 @@ def check_lithium():
             "Invalid final bath composition")
     np.testing.assert_allclose(finite.y_equilibrium,
         finite.Li_bath_mmol/(finite.Li_bath_mmol+finite.Na_bath_mmol), atol=1e-12)
+    design = csv('results/lithium/design_example.csv')
+    expected_cases = {(co, target) for co in (0., .5, 1.) for target in (2., 5., 10., 20.)}
+    require(len(design) == 12 and set(zip(design.coion_to_fixed_charge,design.target_alpha)) == expected_cases,
+            'Missing or duplicate constructed-reservoir target cases')
+    for name, value in [('Li_mg_L',100.),('Na_mg_L',50000.),
+                        ('molar_mass_Li_g_mol',6.94),('molar_mass_Na_g_mol',22.98976928),
+                        ('temperature_K',298.15),('selective_fraction',.1),
+                        ('q',1.),('Gamma_f',1.)]:
+        np.testing.assert_allclose(design[name],value,rtol=0,atol=1e-14,err_msg=name)
+    c_li = design.Li_mg_L*1e-3/design.molar_mass_Li_g_mol
+    c_na = design.Na_mg_L*1e-3/design.molar_mass_Na_g_mol
+    y = c_li/(c_li+c_na)
+    w = design.selective_fraction/(1+design.coion_to_fixed_charge)
+    np.testing.assert_allclose(design.c_Li_M,c_li,rtol=1e-13)
+    np.testing.assert_allclose(design.c_Na_M,c_na,rtol=1e-13)
+    np.testing.assert_allclose(design.y,y,rtol=1e-13)
+    np.testing.assert_allclose(design.w,w,rtol=1e-13)
+    np.testing.assert_allclose(design.conditional_ceiling,1+w/((1-w)*y),rtol=1e-13)
+    target_fraction = design.target_alpha*y/(1-y+design.target_alpha*y)
+    np.testing.assert_allclose(design.target_membrane_Li_fraction,target_fraction,rtol=1e-13)
+    denominator = w-(design.target_alpha-1)*(1-w)*y
+    reachable = denominator>0
+    require((design.finite_exchange_reachable == reachable).all(),
+            'Constructed-reservoir reachability violates the capacity limit')
+    require((design.loc[reachable,'status'] == 'finite_exchange').all()
+            and (design.loc[~reachable,'status'] == 'capacity_limit').all(),
+            'Constructed-reservoir target statuses are inconsistent')
+    require(design.loc[~reachable,['K_ex','DeltaG_kJ_mol']].isna().all().all(),
+            'Unattainable targets must have undefined affinity and energy')
+    # Independent closed-form inversion for the explicitly unit-q/Gamma case.
+    K = 1+(design.loc[reachable,'target_alpha']-1)/denominator[reachable]
+    np.testing.assert_allclose(design.loc[reachable,'K_ex'],K,rtol=1e-12)
+    np.testing.assert_allclose(design.loc[reachable,'DeltaG_kJ_mol'],
+        -.00831446261815324*design.loc[reachable,'temperature_K']*np.log(K),rtol=1e-12)
+    x = K*y[reachable]/(1-y[reachable]+K*y[reachable])
+    np.testing.assert_allclose((1-w[reachable])*y[reachable]+w[reachable]*x,
+                               target_fraction[reachable],rtol=1e-12)
+    central = design.loc[(design.coion_to_fixed_charge==0)&(design.target_alpha==10)].iloc[0]
+    diluted = design.loc[(design.coion_to_fixed_charge==.5)&(design.target_alpha==10)].iloc[0]
+    np.testing.assert_allclose([central.K_ex,central.DeltaG_kJ_mol],
+                               [193.76767304795064,-13.055823531567258],rtol=1e-12)
+    np.testing.assert_allclose([diluted.K_ex,diluted.DeltaG_kJ_mol],
+                               [791.827356632008,-16.545410449751838],rtol=1e-12)
     return {"capacity_weight_and_zero_capacity_limit": "passed",
+            "selective_population_reference": "alpha_selective=K_ex*q*Gamma_f checked",
+            "constructed_reservoir_targets": len(design),
+            "constructed_reservoir_finite_targets": int(reachable.sum()),
+            "constructed_reservoir_mass_conversion_and_inverse": "passed",
             "finite_bath_contacts": len(finite),
             "largest_recomputed_element_error_mol": float(max(li_error.abs().max(), na_error.abs().max())),
             "inventory_includes_initial_membrane_sodium": True,
@@ -225,8 +275,8 @@ def check_numerical_tables():
     require(manifest["path_basis"] == "repository_root", "Unrecognised numerical table path basis")
     main_tables = manifest["manuscript_tables"]
     supporting = manifest["supporting_information_sources"]
-    require({entry["manuscript_table"] for entry in main_tables} == {1, 2, 3}
-            and len(main_tables) == 3, "Expected three manuscript tables")
+    require({entry["manuscript_table"] for entry in main_tables} == {1, 2, 3, 4}
+            and len(main_tables) == 4, "Expected four manuscript tables")
     entries = main_tables + supporting
     require(len({entry["path"] for entry in entries}) == len(entries),
             "Duplicate entries in numerical source manifest")
@@ -251,9 +301,15 @@ def check_numerical_tables():
             "The two benchmark interpretations must share one observation and calculation")
     np.testing.assert_allclose(benchmark.ratio,
         benchmark.calculated_chloride_M/benchmark.published_reference_M, rtol=1e-12)
+    design = csv('results/lithium/design_example.csv')
+    design_primary = design.loc[design.coion_to_fixed_charge==0].reset_index(drop=True)
+    table4 = csv('results/tables/table4_lithium_design.csv')
+    pd.testing.assert_frame_equal(table4,design_primary,check_exact=False,
+                                  rtol=1e-12,atol=1e-14)
     return {"manuscript_tables": len(main_tables), "supporting_numerical_sources": len(supporting),
             "hashes_schemas_and_row_counts": "passed", "table2_display_rows": 11,
-            "table2_unique_observations": 10}
+            "table2_unique_observations": 10,
+            "table4_constructed_targets": len(table4)}
 
 
 def check_operating_conditions():
@@ -328,6 +384,18 @@ def check_figures(predictions):
                                  ("published", "r_published_equal_alpha")):
             np.testing.assert_allclose([r[prefix+"_mean"], r[prefix+"_min"], r[prefix+"_max"]],
                 [group[residual].mean(), group[residual].min(), group[residual].max()], equal_nan=True)
+    exchange_plot = csv('figures/source_data/fig5_exchange_curves.csv')
+    exchange_result = csv('results/lithium/reference_curves.csv')
+    keys = ['y','coion_to_fixed_charge','K_ex']
+    fields = keys+['selective_fraction','w','q','Gamma_f','alpha','alpha_asymptote','alpha_selective']
+    require(set(fields)<=set(exchange_plot.columns),
+            'Figure 5 source omits the selective-population reference or its assumptions')
+    require(len(exchange_plot)==len(exchange_result),
+            'Figure 5 exchange source has missing or duplicated curves')
+    np.testing.assert_allclose(exchange_plot.sort_values(keys)[fields],
+                               exchange_result.sort_values(keys)[fields],rtol=1e-12,atol=1e-14)
+    np.testing.assert_allclose(exchange_plot.alpha_selective,
+                               exchange_plot.K_ex*exchange_plot.q*exchange_plot.Gamma_f,rtol=1e-13)
     exports = 0
     for figure in manifest["figures"]:
         width = 83 if figure["stem"] == "fig1_screening_regimes" else 171

@@ -16,6 +16,42 @@ RESULTS = Path(__file__).resolve().parents[1]/'results'/'lithium'
 REFERENCE_SELECTIVE_FRACTION = 0.6774193548387097
 
 
+def design_example_table():
+    """Construct reservoir targets from elemental mass concentrations.
+
+    The example contains 100 mg Li/L and 50 g Na/L, with chloride supplying
+    charge balance. These are masses of the elements per litre, not masses of
+    LiCl/NaCl and not mass-based ppm. The reservoir composition is prescribed;
+    no finite-bath depletion, membrane performance or transport stage is fitted.
+    Both q and Gamma_f are assumed equal to one separately.
+    """
+    Li_mg_L, Na_mg_L = 100., 50000.
+    M_Li, M_Na = 6.94, 22.98976928
+    c_Li, c_Na = 1e-3*Li_mg_L/M_Li, 1e-3*Na_mg_L/M_Na
+    y = c_Li/(c_Li+c_Na)
+    temperature, s, q, gamma = 298.15, .1, 1., 1.
+    rows = []
+    for coion_ratio in (0., .5, 1.):
+        w = population_weight(s, 1., coion_ratio)
+        limit = ceiling(y, w, q=q)
+        for target in (2., 5., 10., 20.):
+            K = required_K(target, y, w, q=q, Gamma_f=gamma)
+            energy = required_energy(target, y, w, q=q, Gamma_f=gamma,
+                                     temperature_K=temperature)
+            rows.append(dict(
+                Li_mg_L=Li_mg_L, Na_mg_L=Na_mg_L,
+                molar_mass_Li_g_mol=M_Li, molar_mass_Na_g_mol=M_Na,
+                c_Li_M=c_Li, c_Na_M=c_Na, y=y, temperature_K=temperature,
+                selective_fraction=s, w=w, coion_to_fixed_charge=coion_ratio,
+                q=q, Gamma_f=gamma, target_alpha=target,
+                target_membrane_Li_fraction=target*y/(1-y+target*y),
+                conditional_ceiling=limit, K_ex=np.nan if K is None else K,
+                DeltaG_kJ_mol=np.nan if energy is None else energy,
+                finite_exchange_reachable=K is not None,
+                status='finite_exchange' if K is not None else 'capacity_limit'))
+    return pd.DataFrame(rows)
+
+
 def finite_bath_case(selective_fraction=.1, K_ex=100., *, q=1., Gamma_f=1.):
     """One equilibrium contact with an initially sodium-preloaded membrane."""
     Vb, Vm, CA, co, Cb, y0 = 1., .01, 4., 0., .1, .01
@@ -44,14 +80,16 @@ def main():
     RESULTS.mkdir(parents=True, exist_ok=True)
     curves = []
     s = REFERENCE_SELECTIVE_FRACTION
+    q, gamma = 1., 1.
     for y in (.01, .1, .5):
         for coion_ratio in (0., .5, 1.):
             w = population_weight(s, 1., coion_ratio)
             for K in np.logspace(-1, 5, 300):
                 curves.append(dict(selective_fraction=s, w=w, y=y,
                     coion_to_fixed_charge=coion_ratio, K_ex=K,
-                    alpha=separation_factor(K, y, w),
-                    alpha_asymptote=ceiling(y, w), q=1., Gamma_f=1.))
+                    alpha=separation_factor(K, y, w, q=q, Gamma_f=gamma),
+                    alpha_asymptote=ceiling(y, w, q=q), q=q, Gamma_f=gamma,
+                    alpha_selective=K*q*gamma))
     pd.DataFrame(curves).to_csv(RESULTS/'reference_curves.csv', index=False)
 
     sensitivity = [dict(y=y, w=w, q=q, Kex=K, Gamma_f=1.,
@@ -90,6 +128,10 @@ def main():
                         finite_exchange_reachable=K is not None,
                         conditional_ceiling=ceiling(y,w),q=1.,Gamma_f=1.))
     pd.DataFrame(targets).to_csv(RESULTS/'requirements.csv', index=False)
+    design = design_example_table()
+    design.to_csv(RESULTS/'design_example.csv', index=False, na_rep='NaN')
+    # Use JSON null for unattainable affinities while keeping explicit NaN in CSV.
+    design_records = json.loads(design.to_json(orient='records', double_precision=15))
     summary = dict(
         status='Conditional equilibrium calculations; no lithium validation',
         selective_capacity_definition='s=C_sel/C_A, independently specified; w=s/(1+c_coion/C_A)',
@@ -100,7 +142,17 @@ def main():
         recovery_definition='fraction of initial bath lithium loaded into membrane; excludes elution',
         largest_element_balance_error_mol=max(max(abs(r['Li_balance_error_mol']),abs(r['Na_balance_error_mol'])) for r in finite),
         map_domain='all w/q values assumed; no measured lithium operating domain',
-        Gamma_sensitivity='q*Gamma_f=1 held fixed when only free membrane activity ratio changes')
+        Gamma_sensitivity='q*Gamma_f=1 held fixed when only free membrane activity ratio changes',
+        selective_population_reference='alpha_selective=K_ex*q*Gamma_f; equals total selectivity in the w=1 limit',
+        binary_reservoir_design_example=dict(
+            name='Constructed binary chloride reservoir: 100 mg Li/L and 50 g Na/L',
+            mass_basis='elemental masses per litre of solution, not salt masses or mass-based ppm',
+            source='prescribed illustrative inputs; no new measured or fitted data',
+            numerical_table='results/lithium/design_example.csv',
+            assumptions='T=298.15 K; q=1 and Gamma_f=1 separately; s=0.1; co-ion/charge ratios 0, 0.5 and 1',
+            energy_definition='relative Li-for-Na standard exchange free energy, not absolute lithium binding energy',
+            scope='equilibrium reservoir enrichment; not flux selectivity, stage count, loading or recovery',
+            target_cases=design_records))
     (RESULTS/'summary.json').write_text(json.dumps(summary,indent=2,allow_nan=False)+'\n')
     print(f'Lithium equilibrium results: {RESULTS}')
 

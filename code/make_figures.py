@@ -233,8 +233,14 @@ def fig5_charge_and_exchange(source):
                         label="Measured Cl$^-$ uptake\nSujanani et al. (2021)"),
                  Line2D([], [], color=BLUE, linestyle="--", label=r"Ideal ($C_{A,\rm app}$)"),
                  Line2D([], [], color=ORANGE, label=r"Manning-Donnan ($C_A$)")], ncol=1)
+    reference = curves[["K_ex", "alpha_selective"]].drop_duplicates().sort_values("K_ex")
+    if reference.K_ex.duplicated().any():
+        raise ValueError("The shared selective-population reference requires one value per K_ex")
+    reference_style = (0, (1, 2))
     for col in range(2):
         ax = fig.add_axes([.145 if not col else .645, .10, .34, .275])
+        ax.plot(reference.K_ex, reference.alpha_selective, color="#777777",
+                linestyle=reference_style, linewidth=1.2, zorder=1)
         handles = []
         cases = (.5, .1, .01) if col == 0 else (0., .5, 1.)
         for value, color in zip(cases, (BLUE, ORANGE, PURPLE)):
@@ -257,6 +263,11 @@ def fig5_charge_and_exchange(source):
         style_axes(ax); panel_label(ax, "cd"[col])
         legend_axes(fig, [.125 if not col else .62, .405, .375, .08],
                     handles, ncol=2, columnspacing=.7, handlelength=1.5)
+    legend_axes(fig, [.11, .482, .88, .035],
+                [Line2D([], [], color="#777777", linestyle=reference_style,
+                        linewidth=1.2, label="Selective-population reference: "+
+                        r"$\alpha_{\rm sel}=K_{\rm ex}$"+" (continues above axes)")],
+                ncol=1, handlelength=2.4)
     fig.text(.145, .018,
              r"Assumed $s=0.6774$, $q=\Gamma_f=1$; no lithium measurements.",
              ha="left", va="bottom", color=INK2)

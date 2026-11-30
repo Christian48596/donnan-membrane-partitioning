@@ -69,6 +69,11 @@ def export_figure_data(output_dir=None):
         part.query('membrane == "Nafion117" and salt == "MgCl2"')[["c_ext", "co_sd"]],
         on="c_ext", validate="one_to_one")
     curves = pd.read_csv(RESULTS / "lithium/reference_curves.csv")
+    if "alpha_selective" not in curves:
+        raise ValueError("Run ion_specific.py to export the selective-population reference")
+    np.testing.assert_allclose(curves.alpha_selective,
+                               curves.K_ex * curves.q * curves.Gamma_f,
+                               rtol=1e-12, atol=0)
     tables["fig5_exchange_curves.csv"] = curves.copy()
     required = {(y, co) for y in (.01, .1, .5) for co in (0., .5, 1.)}
     present = set(zip(tables["fig5_exchange_curves.csv"].y,
@@ -129,6 +134,7 @@ def export_figure_data(output_dir=None):
                 "power_error_bars": "95% Wilson intervals for Monte Carlo proportions",
                 "screening_curve": "dilute Debye reference, not a measured membrane decay length",
                 "lithium_curves": "independent assumed selective capacity; conditional reservoir illustration, no lithium validation",
+                "lithium_selective_reference": "alpha_selective=K_ex*q*Gamma_f; selective-population ratio and limiting total selectivity at w=1, finite-capacity membrane curves shown separately; clipped at the existing plotted limits",
                 "supplemental_uncertainty": "FigS2 whiskers vary uptake by reported +/-2 SD with other model inputs fixed; FigS1 exact-fit curves are not confidence contours",
                 "generation": "python code/make_figures.py"}
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2)+"\n")

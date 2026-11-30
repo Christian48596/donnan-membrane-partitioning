@@ -116,6 +116,9 @@ SOURCE_DESCRIPTIONS = {
     "lithium/finite_bath.csv": (
         "Finite-bath lithium and sodium balances for Na-preloaded membranes",
         "Inventories are conserved under prescribed capacity, co-ion uptake and exchange parameters; this is not a transport or cycling model."),
+    "lithium/design_example.csv": (
+        "Worked binary Li/Na capacity and exchange-affinity design targets",
+        "Constructed feed and independent selective-capacity assumptions; reservoir equilibrium targets do not predict recovery or flux. Blank affinity/energy values denote a capacity limit, not zero affinity."),
     "lithium/requirements.csv": (
         "Inverse capacity and affinity requirements for target equilibrium selectivity",
         "Targets depend on specified reservoir composition and independent selective capacity; infeasible targets have no finite solution."),
@@ -232,6 +235,45 @@ def series_residual_table(partitioning, pairing):
     return result
 
 
+
+def lithium_design_table(design):
+    """Select the four primary no-co-ion targets without recalculating results.
+
+    The complete source retains the additional co-ion dilution scenarios.
+    Unreachable targets retain their missing K_ex and exchange-energy values,
+    together with the explicit capacity_limit status.
+    """
+    required = {
+        "Li_mg_L", "Na_mg_L", "molar_mass_Li_g_mol", "molar_mass_Na_g_mol",
+        "c_Li_M", "c_Na_M", "y", "temperature_K", "selective_fraction", "w",
+        "coion_to_fixed_charge", "q", "Gamma_f", "target_alpha",
+        "target_membrane_Li_fraction", "conditional_ceiling", "K_ex",
+        "DeltaG_kJ_mol", "finite_exchange_reachable", "status",
+    }
+    missing = required.difference(design.columns)
+    if missing:
+        raise ValueError(f"Run ion_specific.py with the worked design example; missing {sorted(missing)}")
+    primary = design.loc[np.isclose(design.coion_to_fixed_charge, 0.0)].copy()
+    primary = primary.sort_values("target_alpha").reset_index(drop=True)
+    if len(primary) != 4 or primary.target_alpha.nunique() != 4:
+        raise ValueError("Expected four distinct primary no-co-ion design targets")
+    scenario_columns = ["Li_mg_L", "Na_mg_L", "molar_mass_Li_g_mol",
+                        "molar_mass_Na_g_mol", "c_Li_M", "c_Na_M", "y",
+                        "temperature_K", "selective_fraction", "w", "q", "Gamma_f"]
+    if any(primary[column].nunique() != 1 for column in scenario_columns):
+        raise ValueError("The primary design targets must share one feed and capacity scenario")
+    reachable = primary.finite_exchange_reachable
+    if not reachable.isin([True, False]).all():
+        raise ValueError("Design reachability must be recorded as a boolean")
+    if primary.loc[reachable, ["K_ex", "DeltaG_kJ_mol"]].isna().any().any():
+        raise ValueError("Finite reachable targets require affinity and exchange-energy values")
+    if primary.loc[~reachable, ["K_ex", "DeltaG_kJ_mol"]].notna().any().any():
+        raise ValueError("Unreachable targets must not be assigned finite affinity or energy")
+    if not primary.loc[~reachable, "status"].eq("capacity_limit").all():
+        raise ValueError("Unreachable targets must explicitly identify the capacity limit")
+    return primary
+
+
 def source_entry(path, title, limitations, *, table_number=None, inputs=None):
     """Read metadata from an existing numerical table without copying its data."""
     path = Path(path)
@@ -282,6 +324,9 @@ def write_readme(manuscript, supporting):
         "`count_as_unique_observation=false`. It must not be counted as an extra measurement.", "",
         "Table 3 distinguishes six series means from the final 30-point RMS row using `statistic`.",
         "Blank association entries mean that the model or the all-30 summary is not applicable.", "",
+        "Table 4 copies the four no-co-ion targets from the worked binary design example.",
+        "It retains the feed, capacity and activity assumptions beside each target. Missing exchange",
+        "constants and energies with `status=capacity_limit` denote an unreachable target, not zero affinity.", "",
         "## Additional numerical sources", "",
         "These files contain conditional calculations and prescribed sensitivity scenarios.",
         "The limitations below remain part of their interpretation.", "",
@@ -298,11 +343,13 @@ def main():
     partitioning = pd.read_csv(RESULTS / "partitioning.csv")
     validation = pd.read_csv(RESULTS / "validation.csv")
     pairing = pd.read_csv(RESULTS / "ion_pairing.csv")
+    design = pd.read_csv(RESULTS / "lithium" / "design_example.csv")
     supporting = numerical_index()
     tables = {
         "table1_stoichiometry.csv": stoichiometry_table(partitioning),
         "table2_nacl_benchmark.csv": nacl_benchmark_table(validation),
         "table3_series_residuals.csv": series_residual_table(partitioning, pairing),
+        "table4_lithium_design.csv": lithium_design_table(design),
     }
     OUT.mkdir(parents=True, exist_ok=True)
     for name, frame in tables.items():
@@ -317,6 +364,9 @@ def main():
         ("table3_series_residuals.csv", "Series-mean and overall RMS natural-log uptake residuals",
          "Unweighted descriptive errors conditional on shared charge inputs; association is evaluated only for sulfate.",
          ["results/partitioning.csv", "results/ion_pairing.csv"]),
+        ("table4_lithium_design.csv", "Worked binary Li/Na targets at negligible co-ion uptake",
+         "Conditional reservoir calculation for the stated feed, selective capacity and activity factors; capacity-limited targets have no finite exchange solution.",
+         ["results/lithium/design_example.csv"]),
     ]
     manuscript = [source_entry(OUT / name, title, limits, table_number=index, inputs=inputs)
                   for index, (name, title, limits, inputs) in enumerate(descriptions, start=1)]
@@ -328,7 +378,7 @@ def main():
     )
     (OUT / "numerical_sources.json").write_text(json.dumps(index, indent=2) + "\n")
     write_readme(manuscript, supporting)
-    print(f"Exported 3 comparison tables and indexed {len(supporting)} SI numerical sources in {OUT.relative_to(ROOT)}")
+    print(f"Exported {len(tables)} comparison tables and indexed {len(supporting)} SI numerical sources in {OUT.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":
