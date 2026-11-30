@@ -99,3 +99,13 @@ are bookkeeping outputs, not membrane predictions. Identifiability power panels 
 observations. These outputs reside in `results/`; the exact plotted values
 are copied or derived into `figures/source_data/`, with input hashes recorded
 in its manifest. Full citation metadata is in `docs/references.bib`.
+
+The separate binary design scenario in `results/lithium/design_example.csv`
+prescribes elemental Li at 100 mg/L and Na at 50,000 mg/L, independent
+selective fraction `s = 0.1`, `q = Gamma_f = 1` and 298.15 K. These are
+constructed inputs, not a measured natural-brine composition or fitted
+membrane properties. The molar masses used for conversion are exported with
+the results. Target-selectivity inversions and assumed co-ion dilution of the
+selective population are calculated outputs; `results/tables/table4_lithium_design.csv`
+contains the zero-co-ion subset. Neither this scenario nor the qualitative
+cascade literature adds empirical lithium data to the sorption dataset.
