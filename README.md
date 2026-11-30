@@ -46,18 +46,20 @@ embedded raster field. PNG and TIFF exports use 600 dpi.
 | `results/charge/` | Pointwise errors, weighted summaries, common-charge scenarios, holdouts and transfer/activity compensation |
 | `results/sulfate/` | Constant-association comparison, neutral-pair profiles, bounds and input sensitivities |
 | `results/identifiability/` | Salinity-basis ranks, informative singular values and prospective power robustness |
-| `results/lithium/` | Independent selective-capacity calculations, Li/Na sensitivity and finite-bath inventories |
+| `results/lithium/` | Independent selective-capacity calculations, Li/Na sensitivity, a constructed binary design example and finite-bath inventories |
 | `results/operating_conditions/` | Conditional temperature/feed calculations, mixed activities and constructed-brine charge bookkeeping |
-| `results/tables/` | Three principal comparison tables and an index of additional numerical sources |
+| `results/tables/` | Three comparison tables, one conditional lithium design table and an index of additional numerical sources |
 | `figures/` | All eight figures in PDF, SVG, PNG and TIFF |
 | `figures/source_data/` | CSV values used to draw each figure |
 | `figures/manifest.json` | Figure export settings, provenance and hashes |
 | `results/reproduction_verification.json` | Output verification results |
 
 The [table index](results/tables/README.md) identifies every exported comparison
-and its numerical sources. The three principal tables are
+and its numerical sources. The three comparison tables are
 `table1_stoichiometry.csv`, `table2_nacl_benchmark.csv` and
-`table3_series_residuals.csv`; `numerical_sources.json` records their provenance.
+`table3_series_residuals.csv`. `table4_lithium_design.csv` lists affinity
+requirements for a constructed binary feed; `numerical_sources.json` records
+the numerical sources and provenance.
 
 Residuals are `ln(observed/predicted)`; positive values mean underprediction.
 The baseline unweighted RMS log residuals are approximately 4.93 for ideal
@@ -74,6 +76,20 @@ unmeasured composition used for charge and ionic-strength bookkeeping; the
 code does not predict its multicomponent membrane uptake. Prospective detection
 power similarly describes a specified
 measurement design, effect size and error model.
+
+The binary design example specifies elemental Li at 100 mg/L and Na at
+50 g/L, with independent selective capacity `s = 0.1` and assumed
+`q = Gamma_f = 1` at 298.15 K. With no co-ion dilution of that population,
+equilibrium selectivities of 5 and 10 require `K_ex = 53.42` and `193.77`;
+20 exceeds the conditional capacity ceiling of 17.88. The complete values
+and co-ion sensitivity are in `results/lithium/design_example.csv` and
+[Model details](docs/MODEL_DETAILS.md#constructed-binary-design-example).
+This is a prescribed design scenario, not a fit to a natural brine.
+Its exchange free energy compares Li-for-Na exchange between populations,
+rather than isolated lithium binding. Equilibrium enrichment does not specify
+permeation, recovery or cascade-stage performance; the
+[literature examples](docs/REFERENCES.md#equilibrium-selectivity-feasible-conditions-and-resource-recovery)
+give context for those distinct questions.
 
 ## Figures
 
