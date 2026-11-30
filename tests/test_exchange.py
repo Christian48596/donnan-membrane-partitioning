@@ -6,6 +6,7 @@ import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'code'))
 from hpm.exchange import (population_weight, populations, separation_factor,
                           ceiling, required_K, required_energy, solve_finite_bath)
+from ion_specific import design_example_table
 
 
 class IndependentSelectiveCapacity(unittest.TestCase):
@@ -83,6 +84,47 @@ class IndependentSelectiveCapacity(unittest.TestCase):
                      lambda:separation_factor(1,0,.1),
                      lambda:required_energy(2,.5,.5,temperature_K=-1)]:
             with self.assertRaises(ValueError):call()
+
+
+class ConstructedReservoirTargets(unittest.TestCase):
+    def test_mass_to_molar_conversion_and_independent_inverse(self):
+        table=design_example_table()
+        self.assertEqual(len(table),12)
+        # Elemental masses: 0.100 g Li/L and 50.0 g Na/L, not salt masses.
+        y=(.100/6.94)/(.100/6.94+50./22.98976928)
+        self.assertAlmostEqual(y,.006581688123506533,15)
+        np.testing.assert_allclose(table.y,y,rtol=0,atol=1e-15)
+        np.testing.assert_array_equal(table.q,1.)
+        np.testing.assert_array_equal(table.Gamma_f,1.)
+        for row in table.itertuples():
+            # Independently rearrange alpha-1=w(K-1)/[1+(1-w)y(K-1)].
+            w=.1/(1+row.coion_to_fixed_charge)
+            denominator=w-(row.target_alpha-1)*(1-w)*y
+            self.assertEqual(row.finite_exchange_reachable,denominator>0)
+            if denominator<=0:
+                self.assertTrue(np.isnan(row.K_ex) and np.isnan(row.DeltaG_kJ_mol))
+                self.assertEqual(row.status,'capacity_limit')
+                continue
+            expected=1+(row.target_alpha-1)/denominator
+            self.assertAlmostEqual(row.K_ex/expected,1.,12)
+            self.assertAlmostEqual(row.DeltaG_kJ_mol,
+                -.00831446261815324*298.15*np.log(expected),11)
+            self.assertAlmostEqual(separation_factor(row.K_ex,y,w),row.target_alpha,11)
+        target10=table.loc[table.target_alpha==10].set_index('coion_to_fixed_charge')
+        self.assertAlmostEqual(target10.loc[0.,'K_ex'],193.76767304795064,9)
+        self.assertAlmostEqual(target10.loc[.5,'K_ex'],791.827356632008,9)
+        self.assertFalse(target10.loc[1.,'finite_exchange_reachable'])
+        self.assertAlmostEqual(target10.loc[0.,'target_membrane_Li_fraction'],.062136229671263844,14)
+
+    def test_selective_population_reference_is_not_mixed_population_selectivity(self):
+        # The selective site's Li/Na odds obey exchange directly; total uptake
+        # also includes the free population unless w=1.
+        y,q,gamma,K=.006581688123506533,.7,1.3,12.
+        _,x,_=populations(K,y,.1,q=q,Gamma_f=gamma)
+        selective_ratio=(x/(1-x))/(y/(1-y))
+        self.assertAlmostEqual(selective_ratio,K*q*gamma,12)
+        self.assertAlmostEqual(separation_factor(K,y,1.,q=q,Gamma_f=gamma),selective_ratio,12)
+        self.assertLess(separation_factor(K,y,.1,q=q,Gamma_f=gamma),selective_ratio)
 
 
 class FiniteBathInventory(unittest.TestCase):
