@@ -72,6 +72,39 @@
         "results/partitioning.csv",
         "results/ion_pairing.csv"
       ]
+    },
+    {
+      "path": "results/tables/table4_lithium_design.csv",
+      "title": "Worked binary Li/Na targets at negligible co-ion uptake",
+      "limitations": "Conditional reservoir calculation for the stated feed, selective capacity and activity factors; capacity-limited targets have no finite exchange solution.",
+      "rows": 4,
+      "columns": [
+        "Li_mg_L",
+        "Na_mg_L",
+        "molar_mass_Li_g_mol",
+        "molar_mass_Na_g_mol",
+        "c_Li_M",
+        "c_Na_M",
+        "y",
+        "temperature_K",
+        "selective_fraction",
+        "w",
+        "coion_to_fixed_charge",
+        "q",
+        "Gamma_f",
+        "target_alpha",
+        "target_membrane_Li_fraction",
+        "conditional_ceiling",
+        "K_ex",
+        "DeltaG_kJ_mol",
+        "finite_exchange_reachable",
+        "status"
+      ],
+      "sha256": "ce4142db7d8f4b0cbde7bc68fe1d11011aa5539161292ee8ee49e0aac6b18aa7",
+      "manuscript_table": 4,
+      "inputs": [
+        "results/lithium/design_example.csv"
+      ]
     }
   ],
   "supporting_information_sources": [
@@ -605,9 +638,10 @@
         "alpha",
         "alpha_asymptote",
         "q",
-        "Gamma_f"
+        "Gamma_f",
+        "alpha_selective"
       ],
-      "sha256": "582dcbb826fc8c0bea42695b2d0b1322259574ab2a7bf832f9b38baf4168b91f"
+      "sha256": "433a1c3e75b4f165982077cd5b69f676f86d828df3b188633ede474c91fe29fe"
     },
     {
       "path": "results/lithium/li_sensitivity.csv",
@@ -683,6 +717,35 @@
         "Na_balance_error_mol"
       ],
       "sha256": "db618676407f3123ebf7c713608211c209233ee2c739cba8709159787e605885"
+    },
+    {
+      "path": "results/lithium/design_example.csv",
+      "title": "Worked binary Li/Na capacity and exchange-affinity design targets",
+      "limitations": "Constructed feed and independent selective-capacity assumptions; reservoir equilibrium targets do not predict recovery or flux. Blank affinity/energy values denote a capacity limit, not zero affinity.",
+      "rows": 12,
+      "columns": [
+        "Li_mg_L",
+        "Na_mg_L",
+        "molar_mass_Li_g_mol",
+        "molar_mass_Na_g_mol",
+        "c_Li_M",
+        "c_Na_M",
+        "y",
+        "temperature_K",
+        "selective_fraction",
+        "w",
+        "coion_to_fixed_charge",
+        "q",
+        "Gamma_f",
+        "target_alpha",
+        "target_membrane_Li_fraction",
+        "conditional_ceiling",
+        "K_ex",
+        "DeltaG_kJ_mol",
+        "finite_exchange_reachable",
+        "status"
+      ],
+      "sha256": "fd5bae8d72c452c7a81018bed1889b65b7b2aef4d3b422d61b661f596c5e4575"
     },
     {
       "path": "results/lithium/requirements.csv",

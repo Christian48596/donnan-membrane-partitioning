@@ -13,6 +13,7 @@ and interpretation limits. Paths in that JSON are relative to the repository roo
 | 1 | [table1_stoichiometry.csv](table1_stoichiometry.csv) | Salt stoichiometry and Manning denominator coefficients |
 | 2 | [table2_nacl_benchmark.csv](table2_nacl_benchmark.csv) | NaCl benchmark with printed and unconfirmed decimal alternatives |
 | 3 | [table3_series_residuals.csv](table3_series_residuals.csv) | Series-mean and overall RMS natural-log uptake residuals |
+| 4 | [table4_lithium_design.csv](table4_lithium_design.csv) | Worked binary Li/Na targets at negligible co-ion uptake |
 
 Table 2 has eleven display rows for ten unique observations. The unconfirmed decimal
 alternative shares its observation identifier with the printed entry and has
@@ -20,6 +21,10 @@ alternative shares its observation identifier with the printed entry and has
 
 Table 3 distinguishes six series means from the final 30-point RMS row using `statistic`.
 Blank association entries mean that the model or the all-30 summary is not applicable.
+
+Table 4 copies the four no-co-ion targets from the worked binary design example.
+It retains the feed, capacity and activity assumptions beside each target. Missing exchange
+constants and energies with `status=capacity_limit` denote an unreachable target, not zero affinity.
 
 ## Additional numerical sources
 
@@ -59,6 +64,7 @@ The limitations below remain part of their interpretation.
 | [lithium/li_Gamma_sensitivity.csv](../lithium/li_Gamma_sensitivity.csv) | Li/Na sensitivity to the free-population activity ratio | Activity and transfer factors remain conditional model inputs rather than measured properties. |
 | [lithium/capacity_preference_map.csv](../lithium/capacity_preference_map.csv) | Li/Na selectivity map in independent selective weight and free preference | Hypothetical capacity/preference domain; it is not an attainable-material or process-performance map. |
 | [lithium/finite_bath.csv](../lithium/finite_bath.csv) | Finite-bath lithium and sodium balances for Na-preloaded membranes | Inventories are conserved under prescribed capacity, co-ion uptake and exchange parameters; this is not a transport or cycling model. |
+| [lithium/design_example.csv](../lithium/design_example.csv) | Worked binary Li/Na capacity and exchange-affinity design targets | Constructed feed and independent selective-capacity assumptions; reservoir equilibrium targets do not predict recovery or flux. Blank affinity/energy values denote a capacity limit, not zero affinity. |
 | [lithium/requirements.csv](../lithium/requirements.csv) | Inverse capacity and affinity requirements for target equilibrium selectivity | Targets depend on specified reservoir composition and independent selective capacity; infeasible targets have no finite solution. |
 | [operating_conditions/constructed_brine_composition.csv](../operating_conditions/constructed_brine_composition.csv) | Constructed charge-balanced multicomponent feed inventory | Unmeasured illustrative composition; charge and ionic-strength bookkeeping only, with no membrane or recovery prediction. |
 | [operating_conditions/conditional_temperature_feed.csv](../operating_conditions/conditional_temperature_feed.csv) | Conditional binary temperature and feed-composition sensitivity | Fixed exchange free energy, selective weight and free preference; xi varies at fixed permittivity and charge spacing only. |
